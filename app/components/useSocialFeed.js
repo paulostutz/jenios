@@ -1,9 +1,9 @@
 'use client';
-import {useEffect,useRef,useState} from 'react';
+import {useEffect,useMemo,useRef,useState} from 'react';
 import {supabase} from '../../lib/supabase';
 import {createScopedFeedClient} from '../../lib/social/session-client.mjs';
 import {createSessionFence} from '../../lib/social/session-fence.mjs';
-import {visitorProfile,profileView,postView,commentViews} from '../../lib/social/feed-view.mjs';
+import {visitorProfile,profileView,postView,commentViews,organicFeedSignals,organicWatchRatio,rankOrganicFeed} from '../../lib/social/feed-view.mjs';
 import {optimisticPostLike,optimisticCommentLike,appendConfirmedComment,hasCommentParent} from '../../lib/social/feed-optimistic.mjs';
 
 // Short-lived memory cache, cleared on identity changes. Never persist another account's feed.
@@ -14,6 +14,7 @@ export default function useSocialFeed(){
  const [stories,setStories]=useState([]),[storiesNext,setStoriesNext]=useState(null),[storiesError,setStoriesError]=useState('');
  const [savedPosts,setSavedPosts]=useState([]),[savedNext,setSavedNext]=useState(null);
  const [archivedPosts,setArchivedPosts]=useState([]),[archivedNext,setArchivedNext]=useState(null);
+ const [recommendations,setRecommendations]=useState(null);
  const fence=useRef(createSessionFence()),busy=useRef(new Map()),reloadRef=useRef(null),postRevision=useRef(0);
  const postsRef=useRef([]),commentRevisions=useRef(new Map());
  useEffect(()=>{postsRef.current=posts;},[posts]);
@@ -24,20 +25,20 @@ export default function useSocialFeed(){
   if(r.error)throw Error('Não foi possível carregar os perfis.');
   return new Map((r.data||[]).map(p=>[p.id,p]));
  }
- async function present(rows,ticket){
+ async function present(rows,ticket,recommend=false){
   const client=clientFor(ticket),ids=rows.map(r=>r.id);
   const [profiles,likesResult]=await Promise.all([
    profilesFor(rows.map(x=>x.author_id)),client.likesBatch(ids).catch(()=>({stats:[]}))
   ]);
   if(!fence.current.current(ticket))return [];
   const likes=new Map(likesResult.stats.map(x=>[x.post_id,x]));
-  return rows.map(row=>({...postView(row,profiles.get(row.author_id)),likes:likes.has(row.id)?Number(likes.get(row.id).count):null,curtido:likes.get(row.id)?.liked||false}));
+  return rows.map(row=>({...postView(row,profiles.get(row.author_id)),likes:likes.has(row.id)?Number(likes.get(row.id).count):null,curtido:likes.get(row.id)?.liked||false,organicRecommendation:recommend&&row.paid!==true&&row.sponsored!==true&&!["paid","sponsored"].includes(row.placement)}));
  }
  async function load(ticket,after=null){
   const revision=postRevision.current;
   const data=await clientFor(ticket).listPosts({cursor:after});
   if(!fence.current.current(ticket))return;
-  const rows=await present(data.posts,ticket);
+  const rows=await present(data.posts,ticket,true);
   if(!fence.current.current(ticket))return;
   if(postRevision.current!==revision)return;
   setPosts(old=>after?[...old,...rows.filter(p=>!old.some(x=>x.id===p.id))]:rows);
@@ -48,7 +49,7 @@ export default function useSocialFeed(){
   async function refresh(){
    if(!live)return;
    let ticket=fence.current.change();
-   setProfile({...visitorProfile});setPosts([]);setCursor(null);setError('');setReady(false);setLoading(false);setSavedPosts([]);setSavedNext(null);setArchivedPosts([]);setArchivedNext(null);setStories([]);setStoriesNext(null);setStoriesError('');busy.current.clear();commentRevisions.current.clear();postsRef.current=[];
+   setRecommendations(null);setProfile({...visitorProfile});setPosts([]);setCursor(null);setError('');setReady(false);setLoading(false);setSavedPosts([]);setSavedNext(null);setArchivedPosts([]);setArchivedNext(null);setStories([]);setStoriesNext(null);setStoriesError('');busy.current.clear();commentRevisions.current.clear();postsRef.current=[];
    try{
     const r=await supabase?.auth.getUser();
     if(!live||!fence.current.current(ticket))return;
@@ -79,7 +80,7 @@ export default function useSocialFeed(){
    if(event==='INITIAL_SESSION')return;
    // Supabase can emit SIGNED_IN again on window focus; preserve the same account's draft.
    if(session?.user?.id===fence.current.capture().owner&&['SIGNED_IN','TOKEN_REFRESHED','USER_UPDATED'].includes(event))return;
-   feedSnapshot=null;fence.current.change();setPosts([]);setProfile({...visitorProfile});setReady(false);
+   feedSnapshot=null;fence.current.change();setRecommendations(null);setPosts([]);setProfile({...visitorProfile});setReady(false);
    setTimeout(()=>{if(live)void refresh();},0);
   });
   return()=>{live=false;reloadRef.current=null;fence.current.change();sub?.data?.subscription?.unsubscribe();};
@@ -229,5 +230,45 @@ export default function useSocialFeed(){
   catch{if(fence.current.current(ticket))setError('Não foi possível carregar mais publicações. Tente novamente.');}
   finally{if(fence.current.current(ticket))setLoading(false);}
  }
- return {archivedPosts,archivedNext,loadArchived,archive,lives,createLive,deleteLive,reportLive,blocks,block,unblock,likeComment,report,stories,storiesNext,storiesError,loadStories,createStory,deleteStory,profile,setProfile,posts,setPosts,ready,error,cursor,loading,more,publish,like,remove,comments,comment,removeComment,openPost,savedPosts,savedNext,save,loadSaved,visit,toggleFollow,followList,retry:()=>reloadRef.current?.()};
+ const choices=recommendations?.owner===profile.id?recommendations:null;
+ const personalized=choices?.personalized!==false;
+ const organicPosts=useMemo(()=>profile.id
+   ?rankOrganicFeed(posts,choices?.hidden,personalized,choices?.watched):posts,
+   [profile.id,posts,choices,personalized]);
+ function updateChoices(change){
+  const ticket=fence.current.capture();
+  if(!profile.id||ticket.owner!==profile.id)return;
+  setRecommendations(previous=>{
+   if(!fence.current.current(ticket))return previous;
+   const current=previous?.owner===ticket.owner?previous:
+    {owner:ticket.owner,personalized:true,hidden:new Map(),watched:new Map()};
+   return change(current);
+  });
+ }
+ function dismissOrganic(post){
+  if(!post.organicRecommendation)return;
+  updateChoices(current=>{
+   const hidden=new Map(current.hidden);
+   hidden.set(post.id,organicFeedSignals(post));
+   if(hidden.size>200)hidden.delete(hidden.keys().next().value);
+   return {...current,hidden};
+  });
+ }
+ function recordOrganicWatch(post,event){
+  const player=event.target;
+  if(!personalized||!post.organicRecommendation||player?.tagName!=='VIDEO')return;
+  const ratio=organicWatchRatio(player.played,player.duration);
+  if(ratio<0.2)return;
+  updateChoices(current=>{
+   if(current.hidden.has(post.id)||(current.watched.get(post.id)||0)>=ratio)return current;
+   const watched=new Map(current.watched);
+   watched.set(post.id,ratio);
+   if(watched.size>200)watched.delete(watched.keys().next().value);
+   return {...current,watched};
+  });
+ }
+ return {organicPosts,personalized,dismissOrganic,recordOrganicWatch,
+  setPersonalized:personalized=>updateChoices(current=>({...current,personalized})),
+  clearOrganicChoices:()=>updateChoices(current=>({...current,hidden:new Map(),watched:new Map()})),
+  archivedPosts,archivedNext,loadArchived,archive,lives,createLive,deleteLive,reportLive,blocks,block,unblock,likeComment,report,stories,storiesNext,storiesError,loadStories,createStory,deleteStory,profile,setProfile,posts,setPosts,ready,error,cursor,loading,more,publish,like,remove,comments,comment,removeComment,openPost,savedPosts,savedNext,save,loadSaved,visit,toggleFollow,followList,retry:()=>reloadRef.current?.()};
 }

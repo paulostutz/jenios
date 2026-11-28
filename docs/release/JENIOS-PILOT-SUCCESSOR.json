@@ -1,0 +1,28 @@
+{
+  "baseline": "1ce7fb1baa42ad3dfb919f10fc8e06e0adbfdd48",
+  "scope": "web-only-disabled-finance",
+  "releaseBranch": "release/jenios-reverso-revmonth001-20261113",
+  "checker": "217d069c1449f5861a3fe7c5088696ba716708b96efccf1ce224c820907e0e87",
+  "delta": {
+    "app/api/lojas/ofertas/route.js": "75be1665bfaa0d77ee54bf6b47c5c9e47b7b611486dba2ebcf082c5764cfe8fb",
+    "app/api/lojas/pedidos/route.js": "4ffbd3f3940551666014e5edae9d6444e423f1c8e5fc567aa5afb997f65328ad",
+    "app/components/useSocialFeed.js": "91cb887d059399949db1bd1d48c7030af114627ff6486d746a8207c51fd23eab",
+    "app/inicio/piloto/Navbar.js": "68a7edbc9218730415aa48736da901cc1a967ef70b583ae8d118608a1b70b34e",
+    "app/inicio/piloto/layout.js": "292bb5b4e377cc1bfb95788ce449750667b6976f5d58576a953865d11d751f76",
+    "app/inicio/piloto/page.js": "39de6e673d237463171784c1ed182255219671435bc4e51ec0413b60a8f9c042",
+    "app/lojas/[lojaId]/page.js": "30040daba9d62974357cd8371824214b610ccab373a92e2e5748eb3df604cd0e",
+    "app/lojas/page.js": "e2c163cc02c4cc2c4fa539ecde91d7aed12c8150fdc166a95ab81aa2ac47e15c",
+    "app/minha-conta/pedidos/[[...pedidoRef]]/Consulta.js": "22e351196b2e3ffb55acc7781f7cc873a22139757b13f1c4696bf486031966ae",
+    "app/minha-conta/pedidos/[[...pedidoRef]]/page.js": "3488eb8d4ea70658b88758ad180ff601036d070ba7180cd82af0dd39d5ff9bc7",
+    "app/negocios/fornecedores-da-china/[[...fornecedorRef]]/page.js": "38e95fd06e30fae7f7d4c44a819c207f5171b3d4f3d554bf234d6d117e01aff2",
+    "app/produtos/[produtoRef]/page.js": "29904958ad2defbe573330c6e23c3a5478ee3e8c3b54552ce7935fe98411c53c",
+    "app/social/page.js": "dd1574ce98febdb7844a7292d7b26a00ec7304af601f355800151f4ecafc2a5e",
+    "lib/lojas/catalogo.mjs": "60de8e7a07f63a7bb5270f55333e797afd1bff3b378bf853da8fd9939588a27f",
+    "lib/lojas/pedidos.mjs": "da487a9e5a8cc0041752fb6ddb40fa6d643b6ca543bce3bea5d71ae77bb29d5b",
+    "lib/lojas/piloto.mjs": "d09eee764148236026dfac28295c5e530bc0f524bbc62df7664995bbe9b75db4",
+    "lib/social/feed-view.mjs": "808c0d8f80e66c9c9715f1a1dcc3877ed664e4518f721d65182e15f12eb497f0",
+    "package-lock.json": "6d7fd535c6a4f2d78512516d3cdc488fb21dfa6b5b49b2969752622e442bc7e1",
+    "package.json": "db772b064380c5fa5417f87a8857d90e1a53f17154365e26c3d811ab77a62260",
+    "tests/socialOrganicRecommendations.test.mjs": "8b02f0e14d43c4d40c7f4d63b2d7cfe3c08cfa409ba6ee085306ac0f4620662e"
+  }
+}

@@ -1835,8 +1835,21 @@ const handleUploadCarrossel = async (e) => {
                 {erroPosts&&<p role="alert">{erroPosts} <button onClick={feed.retry}>Tentar novamente</button></p>}
                 {erroPostEmFoco&&<p role="alert">{erroPostEmFoco}</p>}
                 {postsProntos&&!erroPosts&&!posts.length&&<p>{meuPerfil.autenticado?'Nenhuma publicação disponível.':'Entre na sua conta para acompanhar as publicações.'}</p>}
-                {posts.map((p) => (
+                {meuPerfil.autenticado&&postsProntos&&posts.length>0&&<div role="group" aria-label="Ordem das publicações"
+                  style={{display:'flex',flexWrap:'wrap',gap:'8px'}}>
+                  <button type="button" aria-pressed={feed.personalized} onClick={()=>feed.setPersonalized(true)}>Para você</button>
+                  <button type="button" aria-pressed={!feed.personalized} onClick={()=>feed.setPersonalized(false)}>Mais recentes</button>
+                  <button type="button" onClick={feed.clearOrganicChoices}>Limpar preferências da sessão</button>
+                </div>}
+                {postsProntos&&posts.length>0&&feed.organicPosts.length===0&&!postEmFoco&&
+                  <p>Nenhuma publicação neste filtro. Você pode limpar as preferências da sessão.</p>}
+                {(postEmFoco?[
+                  ...posts.filter(p=>p.id===postEmFoco),
+                  ...feed.organicPosts.filter(p=>p.id!==postEmFoco)
+                ]:feed.organicPosts).map((p) => (
                   <div className="jenios-social-post-frame" key={p.id} id={`jenios-post-${p.id}`}
+                    onPauseCapture={event=>feed.recordOrganicWatch(p,event)}
+                    onEndedCapture={event=>feed.recordOrganicWatch(p,event)}
                     style={{outline: postEmFoco === p.id ? '2px solid #7c3aed' : 'none', borderRadius:'16px'}}>
                   <SocialPostCard
                     post={p}
@@ -1859,6 +1872,8 @@ const handleUploadCarrossel = async (e) => {
                     onBlock={feed.block}
                     extrairEmbedYoutube={extrairEmbedYoutube}
                   />
+                  {meuPerfil.autenticado&&p.organicRecommendation&&p.id!==postEmFoco&&
+                    <button type="button" onClick={()=>feed.dismissOrganic(p)}>Menos publicações como esta</button>}
                   </div>
                 ))}
                 {feed.cursor&&<button disabled={feed.loading} onClick={feed.more}>{feed.loading?'Carregando…':'Carregar mais publicações'}</button>}

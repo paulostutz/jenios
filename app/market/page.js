@@ -1,15 +1,37 @@
 'use client';
 import { useState } from 'react';
+import Link from 'next/link';
+import JeniosDock from '../components/JeniosDock';
+import CryptoValidator from '../components/CryptoValidator';
+import '../social/jenios-theme.css';
 
 export default function MarketPage() {
   const [filtro, setFiltro] = useState('Todos');
   const [busca, setBusca] = useState('');
 
   const categorias = ['Todos', 'Bolsa Brasileira (B3)', 'Criptoativos & Futuros', 'Macroeconomia'];
+  const ferramentas = [
+    ['Índice de Basileia', '/bankscore'],
+    ['Tokens Explosivos', '/tendencias?modulo=novos'],
+    ['Movimentos das Baleias', '/tendencias?modulo=baleias'],
+    ['Cripto', '#validar-cripto'],
+    ['Trade · Simulador', '/social/simulador'],
+    ['Robôs Jenios', '/lp'],
+    ['Letter', 'https://plataformaletter.com.br/'],
+  ];
 
   return (
-    <main style={{ backgroundColor: '#0f172a', color: '#f8fafc', minHeight: '100vh', padding: '30px 20px', fontFamily: 'Arial, sans-serif', boxSizing: 'border-box', width: '100%' }}>
+    <main className="jn-finance-page" style={{ backgroundColor: '#0f172a', color: '#f8fafc', minHeight: '100vh', padding: '30px 20px', fontFamily: 'Arial, sans-serif', boxSizing: 'border-box', width: '100%' }}>
       
+      <JeniosDock active="Finance" />
+      <section className="jn-finance-tools" aria-label="Ferramentas de Finance">
+        <h1>Finance</h1>
+        <div className="jn-finance-link-grid">
+          {ferramentas.map(([label,href]) => <Link key={label} href={href}>{label}</Link>)}
+          <span>Flow <small>Em breve</small></span>
+        </div>
+        <div id="validar-cripto"><CryptoValidator /></div>
+      </section>
       {/* Container Principal do Market */}
       <div style={{ maxWidth: '1000px', margin: '0 auto', display: 'flex', flexDirection: 'column', gap: '24px' }}>
         
@@ -19,7 +41,7 @@ export default function MarketPage() {
             <span style={{ fontSize: '11px', color: '#7c3aed', fontWeight: 'bold', fontFamily: 'monospace', letterSpacing: '2px', textTransform: 'uppercase', marginBottom: '4px', display: 'block' }}>
               JENIOS MARKET • Inteligência e Contexto de Mercado
             </span>
-            <h1 style={{ fontSize: '22px', fontWeight: 'bold', color: '#0f172a', margin: '0' }}>Painel de Informações e Notícias</h1>
+            <h2 style={{ fontSize: '22px', fontWeight: 'bold', color: '#0f172a', margin: '0' }}>Painel de Informações e Notícias</h2>
             <p style={{ fontSize: '12px', color: '#64748b', margin: '4px 0 0 0' }}>Acompanhe os fluxos institucionais, relatórios macro e dados em tempo real.</p>
           </div>
           <div style={{ width: '100%', maxWidth: '260px' }}>

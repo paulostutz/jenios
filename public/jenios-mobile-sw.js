@@ -1,5 +1,5 @@
 'use strict';
-const CACHE = 'jenios-mobile-public-m02-v1';
+const CACHE = 'jenios-mobile-public-m02-v2';
 const SHELL = ['/mobile.html','/mobile/entry.css','/mobile/entry.js','/mobile/offline.html','/mobile/manifest.webmanifest','/mobile/apple-touch-icon.png','/mobile/icon-256.png','/mobile/icon-512.webp','/brand/jenios-j.webp'];
 self.addEventListener('install', event => event.waitUntil(caches.open(CACHE).then(cache => cache.addAll(SHELL)).then(() => self.skipWaiting())));
 self.addEventListener('activate', event => event.waitUntil(caches.keys().then(keys => Promise.all(keys.filter(key => key.startsWith('jenios-mobile-public-') && key !== CACHE).map(key => caches.delete(key)))).then(() => self.clients.claim())));

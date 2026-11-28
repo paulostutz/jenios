@@ -1,8 +1,148 @@
-<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#090b16"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="JENIOS"><meta name="description" content="JENIOS Social e Platform em um só aplicativo."><link rel="manifest" href="/mobile/manifest.webmanifest"><link rel="apple-touch-icon" href="/mobile/apple-touch-icon.png"><link rel="icon" href="/mobile/icon-256.png"><link rel="stylesheet" href="/mobile/entry.css"><script src="/mobile/entry.js" defer></script><title>JENIOS — Social e Platform</title></head><body><main>
-<header><img src="/brand/jenios-j.webp" alt="" width="36" height="40"><strong>JENIOS</strong><span>SEU ECOSSISTEMA</span></header>
-<p class="eyebrow">DUAS EXPERIÊNCIAS. UM SÓ APP.</p><h1>Onde você quer<br>estar agora?</h1><p class="intro">Escolha sua área. Você pode alternar quando quiser.</p>
-<nav aria-label="Escolha sua área"><a class="card social" href="/social"><div class="card-top"><span class="symbol" aria-hidden="true">◎</span><span>Conectar e descobrir</span></div><h2>JENIOS <span>Social</span></h2><p>Comunidade, notícias e tendências para ampliar sua visão do mercado.</p><div class="cta">Entrar na Social <span aria-hidden="true">→</span></div></a>
-<a class="card platform" href="/platform/entrar?next=%2Fdashboard-logado"><div class="card-top"><span class="symbol" aria-hidden="true">↗</span><span>Analisar e praticar</span></div><h2>JENIOS <span>Platform</span></h2><p>Sua área de análise, aprendizado e simulação, em um só lugar.</p><div class="cta">Entrar na Platform <span aria-hidden="true">→</span></div></a></nav>
-<p id="offline-notice" role="status" hidden>Você está sem conexão. As áreas precisam de internet para atualizar seus dados.</p>
-<section class="install" aria-label="Instalar JENIOS"><button id="install-button" hidden>Adicionar à tela inicial</button><details id="install-help"><summary>Como colocar a JENIOS na tela inicial</summary><p><strong>iPhone:</strong> abra esta página no Safari, toque em Compartilhar e em Adicionar à Tela de Início. Se aparecer, mantenha Abrir como App ativado e toque em Adicionar.</p><p><strong>Android:</strong> abra esta página no Chrome e use Instalar app ou Adicionar à tela inicial no menu.</p><p>O ícone abre a escolha Social ou Platform. É necessário estar conectado para usar os recursos online.</p></details><a class="download-link" href="/mobile/downloads.html">Versões de teste e instalação</a></section>
-<footer><a href="/suporte">Ajuda e suporte</a><span>JENIOS Social + Platform</span></footer></main></body></html>
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#f3f6fb">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Jenios">
+<meta name="description" content="Encontre Social, Finance, a plataforma Jenios e os negócios em um só lugar.">
+<link rel="manifest" href="/mobile/manifest.webmanifest">
+<link rel="apple-touch-icon" href="/mobile/apple-touch-icon.png">
+<link rel="icon" href="/mobile/icon-256.png">
+<link rel="stylesheet" href="/mobile/entry.css">
+<script src="/mobile/entry.js" defer></script>
+<title>Jenios | Início</title>
+</head>
+<body>
+<main class="jenios-start" id="inicio">
+  <div class="jn-start-width">
+    <div class="jn-start-top">
+    <header class="jn-start-head">
+      <a class="jn-start-brand" href="/inicio" aria-label="Jenios, início">
+        <span><img src="/brand/jenios-j.webp" alt="" width="25" height="28"></span><strong>Jenios</strong>
+      </a>
+      <details class="jn-start-account">
+        <summary aria-label="Minha conta"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="3.2"/><path d="M5 20v-1.1a5.9 5.9 0 0 1 5.9-5.9h2.2a5.9 5.9 0 0 1 5.9 5.9V20"/></svg><span>Minha conta</span></summary>
+        <div class="jn-start-account-panel">
+          <strong>Minha conta</strong>
+          <a href="/login">Entrar na conta</a>
+          <a href="/recuperar-senha">Recuperar senha</a>
+          <a href="/suporte">Ajuda e suporte</a>
+        </div>
+      </details>
+    </header>
+
+    <section class="jn-start-hero" aria-labelledby="jn-start-title">
+      <div class="jn-start-hero-body">
+        <p class="jn-start-eyebrow">Seu ponto de partida</p>
+        <h1 id="jn-start-title">Tudo começa no Jenios.</h1>
+        <p class="jn-start-intro">Comunidade, mercado e negócios em um só lugar.</p>
+        <form class="jn-start-search" role="search" aria-label="Buscar no início">
+          <label for="jenios-service-search" class="jn-start-sr">Buscar um serviço ou negócio</label>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.8" cy="10.8" r="6.3"/><path d="m16 16 4.4 4.4"/></svg>
+          <input id="jenios-service-search" type="search" placeholder="Buscar um serviço ou negócio" autocomplete="off" aria-controls="jenios-service-results">
+        </form>
+      </div>
+      <div class="jn-start-hero-art" aria-hidden="true">
+        <i></i><i></i><i></i><span>✦</span>
+      </div>
+    </section>
+    <nav class="jn-start-quick" aria-label="Acesso rápido">
+        <a href="/social" data-jenios-dest="Social|Comunidade, publicações e tendências" data-jenios-terms="rede feed pessoas">
+          <span class="jn-start-icon jn-tonal-purple"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.5 11.5a7.5 7.5 0 0 1-7.5 7.5H9l-4 2v-4a7.5 7.5 0 0 1 5.5-13H13a7.5 7.5 0 0 1 7.5 7.5Z"/><path d="M9 11h7m-7 3h4"/></svg></span>
+          <strong>Social</strong>
+        </a>
+        <a href="/market" data-jenios-dest="Finance|Notícias e informações de mercado" data-jenios-terms="investimentos bolsa mercado market">
+          <span class="jn-start-icon jn-tonal-teal"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 19h16M6 15l4-5 4 3 5-7"/><path d="M14 6h5v5"/></svg></span>
+          <strong>Finance</strong>
+        </a>
+        <a href="/platform/entrar?next=%2Fdashboard-logado" data-jenios-dest="Plataforma Jenios|Análise, aprendizado e simulação" data-jenios-terms="entrar platform praticar dashboard">
+          <span class="jn-start-icon jn-tonal-blue"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="3"/><path d="M8 15l3-4 2 2 3-4"/></svg></span>
+          <strong>Plataforma</strong>
+        </a>
+        <a href="#negocios" data-jenios-dest="Negócios|Sites oficiais do ecossistema" data-jenios-terms="empresas parceiros">
+          <span class="jn-start-icon jn-tonal-rose"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="8" width="17" height="12" rx="2.3"/><path d="M8 8V5h8v3M4 12a20 20 0 0 0 16 0"/></svg></span>
+          <strong>Negócios</strong>
+        </a>
+    </nav>
+    </div>
+    <section id="jenios-service-results" class="jn-start-results" aria-label="Resultados da busca" hidden>
+      <p id="jenios-service-result-status" role="status"></p><ul></ul>
+    </section>
+    <noscript><p class="jn-start-noscript">A busca precisa de JavaScript. Os atalhos estão disponíveis abaixo.</p></noscript>
+    <p id="offline-notice" class="jn-start-offline" role="status" hidden>Você está sem conexão. Os atalhos estão visíveis, mas os serviços precisam de internet.</p>
+
+    <section class="jn-start-section jn-services-section" aria-labelledby="jn-start-services-title">
+      <div class="jn-start-section-title"><h2 id="jn-start-services-title">Serviços</h2><span>Explore o Jenios</span></div>
+      <div class="jn-start-services">
+        <a href="/tendencias" data-jenios-dest="Tendências|Veja os temas em destaque" data-jenios-terms="tokens baleias notícias">
+          <span class="jn-start-icon jn-tonal-purple"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 17l5-6 4 3 6-7m-4 0h4v4"/></svg></span><strong>Tendências</strong>
+        </a>
+        <a href="/bankscore" data-jenios-dest="Índice de Basileia|Consulta de indicadores bancários" data-jenios-terms="banco bankscore basileia">
+          <span class="jn-start-icon jn-tonal-blue"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m3 9 9-6 9 6v2H3v-2Zm3 2v6m6-6v6m6-6v6M3 20h18"/></svg></span><strong>Basileia</strong>
+        </a>
+        <a href="/universidade" data-jenios-dest="Universidade|Área de aprendizado Jenios" data-jenios-terms="curso aula estudo">
+          <span class="jn-start-icon jn-tonal-teal"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m3 10 9-5 9 5-9 5-9-5Zm4 2.3v5l5 2.5 5-2.5v-5"/></svg></span><strong>Universidade</strong>
+        </a>
+        <a href="/lp" data-jenios-dest="Tecnologia Jenios|Conheça a plataforma antes de entrar" data-jenios-terms="tecnologia saiba mais">
+          <span class="jn-start-icon jn-tonal-rose"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m13 3-7 11h5l-1 7 8-11h-5l1-7Z"/></svg></span><strong>Tecnologia</strong>
+        </a>
+      </div>
+    </section>
+
+    <section class="jn-start-section" id="negocios" aria-labelledby="jn-start-business-title">
+      <div class="jn-start-section-title"><h2 id="jn-start-business-title">Negócios</h2><span>Sites oficiais</span></div>
+      <div class="jn-start-business">
+        <a href="https://www.chefesubstituto.com.br" data-jenios-dest="Chefe Substituto|Site oficial de assistência digital" data-jenios-terms="assistente">
+          <span class="jn-start-icon jn-tonal-purple"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="7" width="16" height="12" rx="4"/><path d="M12 4v3m-4 5h.1m7.9 0h.1m-6.1 4h4"/></svg></span>
+          <span><strong>Chefe Substituto</strong><small>Assistência digital</small></span><span class="jn-start-external" aria-hidden="true">↗</span>
+        </a>
+        <a href="https://plataformaletter.com.br" data-jenios-dest="Letter|Site oficial de serviços financeiros" data-jenios-terms="consórcio crédito">
+          <span class="jn-start-icon jn-tonal-blue"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="3.5" width="14" height="17" rx="2"/><path d="M9 9h6m-6 4h6m-6 4h3"/></svg></span>
+          <span><strong>Letter</strong><small>Serviços financeiros</small></span><span class="jn-start-external" aria-hidden="true">↗</span>
+        </a>
+        <a href="https://treinopossivel.com.br" data-jenios-dest="Treino Possível|Site oficial de treino e bem-estar" data-jenios-terms="treino fitness esporte">
+          <span class="jn-start-icon jn-tonal-rose"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12h3l3-6 4 12 3-6h5"/></svg></span>
+          <span><strong>Treino Possível</strong><small>Treino e bem-estar</small></span><span class="jn-start-external" aria-hidden="true">↗</span>
+        </a>
+        <a href="https://kivoryn.com.br" data-jenios-dest="Kivoryn Technologies|Site institucional" data-jenios-terms="tecnologia empresa">
+          <span class="jn-start-icon jn-tonal-teal"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 3 8 4.5v9L12 21l-8-4.5v-9L12 3Z"/><path d="m4 7.5 8 4.5 8-4.5M12 12v9"/></svg></span>
+          <span><strong>Kivoryn Technologies</strong><small>Tecnologia</small></span><span class="jn-start-external" aria-hidden="true">↗</span>
+        </a>
+      </div>
+    </section>
+
+    <section class="jn-start-section" aria-labelledby="jn-start-discover-title">
+      <div class="jn-start-section-title"><h2 id="jn-start-discover-title">Explore o Jenios</h2></div>
+      <div class="jn-start-discover">
+        <a href="/social" class="jn-discover-social"><span>COMUNIDADE</span><strong>Conecte-se na Social</strong><small>Descubra publicações e acompanhe conversas.</small><b aria-hidden="true">→</b></a>
+        <a href="/market" class="jn-discover-finance"><span>FINANCE</span><strong>Acompanhe o mercado</strong><small>Veja notícias e informações para sua análise.</small><b aria-hidden="true">→</b></a>
+      </div>
+      <a class="jn-start-text-link" href="/lp">Conheça a tecnologia Jenios <span aria-hidden="true">→</span></a>
+    </section>
+
+    <section class="jn-start-install" aria-label="Instalar o Jenios">
+      <button type="button" id="install-button" hidden>Adicionar à tela inicial</button>
+      <details id="install-help">
+        <summary>Como colocar o Jenios na tela inicial</summary>
+        <p><strong>iPhone:</strong> abra <a href="/mobile.html">a versão para instalação</a> no Safari, toque em Compartilhar e em Adicionar à Tela de Início. Se aparecer, mantenha Abrir como App ativado e toque em Adicionar.</p>
+        <p><strong>Android:</strong> abra <a href="/mobile.html">a versão para instalação</a> no Chrome e escolha Instalar app ou Adicionar à tela inicial no menu.</p>
+        <p>O ícone abre o mesmo Início. Os serviços precisam de conexão.</p>
+      </details>
+      <a href="/mobile/downloads.html">Versões de teste e instalação</a>
+    </section>
+    <footer class="jn-start-footer"><a href="/suporte" data-jenios-dest="Ajuda e suporte|Atendimento Jenios" data-jenios-terms="problema contato">Ajuda e suporte</a><span>Jenios</span></footer>
+  </div>
+
+  <nav class="jn-start-nav" aria-label="Navegação principal">
+    <a href="#inicio" aria-current="page"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m3 10 9-7.5L21 10m-16-1v11h5v-6h4v6h5V9"/></svg><span>Início</span></a>
+    <a href="/social"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3"/><path d="M3.5 20v-1.5a5.5 5.5 0 0 1 11 0V20M16 5a3 3 0 0 1 0 6m2 3c2 .8 3 2.7 3 4.5V20"/></svg><span>Social</span></a>
+    <span class="jn-start-unavailable"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.5 11a7.5 7.5 0 0 1-7.5 7.5h-3.5l-4 2v-4A7.5 7.5 0 0 1 10 3.5h3a7.5 7.5 0 0 1 7.5 7.5Z"/><path d="M9 11h6"/></svg><span>Chat</span><small>Em breve</small></span>
+    <span class="jn-start-unavailable"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3c.9 5.5 3.5 8.1 9 9-5.5.9-8.1 3.5-9 9-.9-5.5-3.5-8.1-9-9 5.5-.9 8.1-3.5 9-9Z"/></svg><span>Atlas</span><small>Em breve</small></span>
+    <a href="/market"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 19h16M7 15v-3m5 3V8m5 7V5"/></svg><span>Finance</span></a>
+  </nav>
+</main>
+</body>
+</html>

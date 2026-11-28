@@ -10,10 +10,10 @@ import { visitorProfile, profileView, postView } from '../../lib/social/feed-vie
 import { uploadSocialMedia } from '../../lib/social/media.mjs';
 import { validateHandle } from '../../lib/social/handle-policy.mjs';
 const REMOTE_MEDIA = true;
+const hasPhotoOrVideo = post => Array.isArray(post?.imagens) && post.imagens.some(item =>
+  (item?.tipo === 'imagem' || item?.tipo === 'video') && Boolean(item.src));
 
-import CryptoValidator from '../components/CryptoValidator';
-import SocialSidebarPremium from '../components/SocialSidebarPremium';
-import SocialMobileRail from '../components/SocialMobileRail';
+import JeniosDock from '../components/JeniosDock';
 import {BrandLockup,BrandFooter} from '../components/brand/BrandSignature';
 import './jenios-theme.css';
 import SocialPostCard from '../components/SocialPostCard';
@@ -73,7 +73,6 @@ function SocialContent() {
   const excluirStoryJenios=async id=>{try{await feed.deleteStory(id);}catch{alert('Não foi possível excluir o Story.');}};
 
   const [novoTexto, setNovoTexto] = useState('');
-  const [youtubeLink, setYoutubeLink] = useState('');
   const [imagensPreview, setImagensPreview] = useState([]);
   const [enviandoPublicacao, setEnviandoPublicacao] = useState(false);
   const [indiceCarrossel, setIndiceCarrossel] = useState({});
@@ -111,9 +110,10 @@ function SocialContent() {
   const feed = useSocialFeed();
   const storiesJenios=feed.stories;
   const {profile:meuPerfil,setProfile:setMeuPerfil,posts,setPosts,ready:postsProntos,error:erroPosts}=feed;
+  const mediaPosts = feed.organicPosts.filter(hasPhotoOrVideo);
   const sessionOwnerRef=useRef(null);sessionOwnerRef.current=meuPerfil.id;
   useEffect(()=>{if(modalAutenticacao)window.location.href='/login';},[modalAutenticacao]);
-  useEffect(()=>{setArchivedPreview(null);setBlocksOpen(false);setNovoTexto('');setYoutubeLink('');setImagensPreview([]);setModalEditarPerfil(false);setPerfilVisitado(null);setPostEmFoco(null);setErroPostEmFoco('');setMensagensAberta(false);setChatAtivo(null);profileRequest.current++;setProfilePosts([]);setProfileNext(null);setProfileBusy(false);setProfileError('');setModalLista(null);setFollowRows([]);},[meuPerfil.id]);
+  useEffect(()=>{setArchivedPreview(null);setBlocksOpen(false);setNovoTexto('');setImagensPreview([]);setModalEditarPerfil(false);setPerfilVisitado(null);setPostEmFoco(null);setErroPostEmFoco('');setMensagensAberta(false);setChatAtivo(null);profileRequest.current++;setProfilePosts([]);setProfileNext(null);setProfileBusy(false);setProfileError('');setModalLista(null);setFollowRows([]);},[meuPerfil.id]);
   useEffect(()=>{
     if(!postsProntos||directAutoOpened.current||searchParams.get('direct')!=='1'||!meuPerfil.autenticado)return;
     if(perfilUrl){
@@ -439,7 +439,7 @@ const handleUploadCarrossel = async (e) => {
     e.preventDefault();
     if(enviandoPublicacao)return;
     if(!meuPerfil.autenticado){setModalAutenticacao(true);return;}
-    if(!novoTexto.trim()&&!imagensPreview.length&&!youtubeLink.trim())return;
+    if(!imagensPreview.length){setPublicationNotice('Adicione uma foto ou um vídeo curto para publicar.');return;}
     setEnviandoPublicacao(true);setPublicationNotice('');setUploadPercent(null);setUploadStage('');
     try {
       if(!supabase)throw Error('Entre na sua conta para publicar.');
@@ -449,13 +449,13 @@ const handleUploadCarrossel = async (e) => {
       const media=imagensPreview.length?await uploadSocialMedia(imagensPreview,{client:supabase,onStage:stage=>{if(sessionOwnerRef.current===owner)setUploadStage(stage);},onUploadProgress:percent=>{if(sessionOwnerRef.current===owner)setUploadPercent(percent);},onProgress:items=>{if(sessionOwnerRef.current===owner)setImagensPreview(items);},getAccessToken:async()=>{const r=await supabase.auth.getSession();if(r.data?.session?.user.id!==owner)throw Error('Sua sessão mudou.');return r.data?.session?.access_token;}}):[];
       const check=await supabase.auth.getUser();
       if(check.error||check.data?.user?.id!==owner)throw Error('Sua sessão mudou. O texto foi preservado.');
-      const created=await feed.publish([novoTexto.trim(),youtubeLink.trim()].filter(Boolean).join('\n'),media.map(x=>({url:x.src,type:x.tipo==='video'?'video':'image'})));
+      const created=await feed.publish(novoTexto.trim(),media.map(x=>({url:x.src,type:x.tipo==='video'?'video':'image'})));
       if(sessionOwnerRef.current!==owner)return;
       const ownPost={...postView(created,{id:owner,display_name:meuPerfil.nome,handle:meuPerfil.handle,avatar_url:meuPerfil.avatar}),likes:0};
       if(perfilVisitado?.id===owner){setProfilePosts(old=>[ownPost,...old.filter(p=>p.id!==created.id)]);setPerfilVisitado(p=>({...p,postsCount:(p.postsCount||0)+1}));}
       setPublicationNotice('Publicado no feed e no seu perfil.');setPostEmFoco(created.id);
       for(const item of imagensPreview)if(item.src?.startsWith('blob:'))URL.revokeObjectURL(item.src);
-      setNovoTexto('');setYoutubeLink('');setImagensPreview([]);
+      setNovoTexto('');setImagensPreview([]);
     }catch(error){setPublicationNotice(error.message||'Não foi possível publicar. Seu texto e as mídias foram preservados para tentar novamente.');}
     finally{setEnviandoPublicacao(false);}
   };
@@ -463,10 +463,6 @@ const handleUploadCarrossel = async (e) => {
     if(!meuPerfil.autenticado){setModalAutenticacao(true);return;}
     await feed.createStory({postId:post.id});
     setPublicationNotice('Publicação compartilhada nos seus Stories por 24 horas.');
-  };
-  const repostarPost = async (post) => {
-    if(!meuPerfil.autenticado){setModalAutenticacao(true);return;}
-    try{await feed.publish(`Repost de ${post.handle}:\n${post.texto}\n${window.location.origin}/social?post=${post.id}`,[]);}catch(error){alert(error.message);}
   };
   const curtirPost = async (id) => {try{const post=posts.find(p=>p.id===id);if(post)await feed.like(post);}catch(error){alert(error.message);}};
   const atualizarPost = async (id,changes) => {
@@ -596,7 +592,7 @@ const handleUploadCarrossel = async (e) => {
 
   return (
     <main
-      className="jenios-social-surface"
+      className="jenios-social-surface jenios-short-feed"
       style={{
         backgroundColor: '#f1f5f9',
         color: '#0f172a',
@@ -605,22 +601,7 @@ const handleUploadCarrossel = async (e) => {
         fontFamily:
           '-apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif',
       }}
-    >{<SocialMobileRail
-        active={abaAtiva}
-        authenticated={Boolean(meuPerfil.autenticado)}
-        onTab={destino=>{
-          if(destino==='bloqueados'){
-            if(!meuPerfil.autenticado){setModalAutenticacao(true);return;}
-            setBlocksOpen(true);return;
-          }
-          if(destino==='perfil'||destino==='arquivados'){
-            if(!meuPerfil.autenticado){setModalAutenticacao(true);return;}
-            void visitarPerfil(meuPerfil,destino==='arquivados'?'arquivados':'posts');
-          }else setAbaAtiva(destino);
-          window.scrollTo({top:0,behavior:'smooth'});
-        }}
-        onAuth={()=>setModalAutenticacao(true)}
-      />}{blocksOpen&&<SocialBlocks key={meuPerfil.id} onLoad={feed.blocks} onUnblock={feed.unblock} onClose={()=>setBlocksOpen(false)}/>}
+    ><JeniosDock active="Social" />{blocksOpen&&<SocialBlocks key={meuPerfil.id} onLoad={feed.blocks} onUnblock={feed.unblock} onClose={()=>setBlocksOpen(false)}/>}
       {/* MODAL CÂMERA */}
       {modalCamera && (
         <div
@@ -1090,9 +1071,9 @@ const handleUploadCarrossel = async (e) => {
       )}
 
       {/* CONTEÚDO PRINCIPAL */}
-      <div
+      <div className="jn-short-shell"
         style={{
-          maxWidth: '1050px',
+          maxWidth: '610px',
           margin: '0 auto',
           padding: '30px 20px 0 20px',
         }}
@@ -1110,15 +1091,7 @@ const handleUploadCarrossel = async (e) => {
             border: '1px solid #e2e8f0',
           }}
         >
-          <div
-            style={{
-              display: 'flex',
-              alignItems: 'center',
-              gap: '10px',
-              cursor: 'pointer',
-            }}
-            onClick={() => setAbaAtiva('feed')}
-          >
+          <div className="jn-social-title">
             <BrandLockup tone="light" context="Social" priority/>
 
             <span
@@ -1127,7 +1100,7 @@ const handleUploadCarrossel = async (e) => {
                 color: '#64748b',
               }}
             >
-              • Comunidade HFT & Mercado
+              Fotos e vídeos curtos
             </span>
           </div>
 
@@ -1138,8 +1111,15 @@ const handleUploadCarrossel = async (e) => {
               alignItems: 'center',
             }}
           >
-            <Link className="social-header-link jenios-social-platform-link" href="/lp">Conhecer a Platform ↗</Link>
-            <Link className="social-header-link" href="/dashboard-logado">Sala de Controle</Link>
+            {meuPerfil.autenticado && <details className="jn-social-account">
+              <summary aria-label="Minha conta">Minha conta</summary>
+              <div>
+                <button type="button" onClick={() => {void visitarPerfil(meuPerfil);}}>Meu perfil</button>
+                <button type="button" onClick={() => {void visitarPerfil(meuPerfil,'arquivados');}}>Arquivados</button>
+                <button type="button" onClick={() => setBlocksOpen(true)}>Contas bloqueadas</button>
+                <button type="button" onClick={() => {setChatAtivo(null);setMensagensAberta(true);}}>Mensagens privadas</button>
+              </div>
+            </details>}
             <Link className="social-header-link" href="/notifications" aria-label="Notificações"><svg width="14" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9M10 21h4"/></svg></Link>
             {meuPerfil.autenticado ? (
               <>
@@ -1179,23 +1159,6 @@ const handleUploadCarrossel = async (e) => {
           </div>
         </div>
 
-        <nav className="jenios-social-platform-mobile-nav" aria-label="Conhecer a JENIOS Platform">
-          <Link href="/lp" aria-label="Conhecer a Platform — apresentação">
-            Conhecer a Platform <span aria-hidden="true">↗</span>
-          </Link>
-        </nav>
-
-        <button type="button" className="jenios-social-direct-fab"
-          aria-label={mensagensAberta?'Fechar mensagens':'Abrir mensagens'}
-          aria-expanded={mensagensAberta}
-          onClick={()=>{
-            if(!meuPerfil.autenticado){setModalAutenticacao(true);return;}
-            if(!mensagensAberta)setChatAtivo(null);
-            setMensagensAberta(v=>!v);
-          }}>
-          <span aria-hidden="true">{mensagensAberta?'×':'✉'}</span>
-          <span className="jenios-social-direct-fab-label">Mensagens</span>
-        </button>
         {mensagensAberta && meuPerfil.autenticado && (
           <section className="jenios-social-direct-drawer" role="dialog" aria-label="Mensagens da Social">
             <div className="jenios-social-direct-drawer-header">
@@ -1511,8 +1474,7 @@ const handleUploadCarrossel = async (e) => {
         {/* JENIOS V4: navegacao compacta */}
         <nav className="social-desktop-nav" aria-label="Navegação da JENIOS Social" style={{display:'flex',alignItems:'center',gap:'8px',flexWrap:'wrap',margin:'12px 0 14px'}}>
           {[
-            ['feed','🌐 Acesso Público'],
-            ['ranking','🏆 Ranking'],
+            ['feed','Fotos e vídeos'],
             ...(meuPerfil.autenticado?[['perfil','👤 Meu Perfil']]:[])
           ].map(([destino,rotulo]) => (
             <button key={destino} type="button" onClick={() => {
@@ -1530,22 +1492,6 @@ const handleUploadCarrossel = async (e) => {
           ))}
         </nav>
 
-        <nav className="social-desktop-nav" aria-label="Ferramentas JENIOS" style={{display:"flex",gap:8,flexWrap:"wrap",margin:"0 0 16px"}}>
-          {[
-            ["Simulador","/social/simulador"],
-            ["Hub de Tendências","/tendencias"],
-            ["BankScore","/bankscore"],
-            ["Especialistas","/especialistas"],
-            ["Impulsionar","/impulsionar"]
-          ].map(([titulo,url])=><Link key={url} href={url} onClick={e=>{if(url==='/insights'&&!meuPerfil.autenticado){e.preventDefault();setModalAutenticacao(true);}}} style={{padding:"9px 14px",borderRadius:10,border:"1px solid #ddd6fe",color:"#6d28d9",background:"#faf5ff",fontWeight:700,fontSize:12,textDecoration:"none"}}>{titulo} ↗</Link>)}
-        </nav>
-        {abaAtiva==='feed' && <nav className="social-mobile-quick-nav" aria-label="Acesso rápido aos módulos da Social">
-          <a href="#jenios-ranking">Ranking</a>
-          <a href="#jenios-megapulse">Tendências</a>
-          <a href="#jenios-bankscore">BankScore</a>
-          <a href="#jenios-noticias">Notícias</a>
-          <a href="#jenios-cripto-mobile">Criptos</a>
-        </nav>}
         {/* JENIOS V7: compartilhamento de transmissões do YouTube */}
         {abaAtiva === 'lives' && <SocialLives key={meuPerfil?.id} meuPerfil={meuPerfil} onLoad={feed.lives} onCreate={feed.createLive} onRemove={feed.deleteLive} onReport={feed.reportLive} />}
 
@@ -1554,7 +1500,7 @@ const handleUploadCarrossel = async (e) => {
           <div className="social-feed-layout"
             style={{
               display: 'grid',
-              gridTemplateColumns: 'minmax(0, 2fr) minmax(260px, 1fr)',
+              gridTemplateColumns: 'minmax(0, 1fr)',
               gap: '14px',
             }}
           >
@@ -1597,7 +1543,8 @@ const handleUploadCarrossel = async (e) => {
                     onChange={(e) =>
                       setNovoTexto(e.target.value)
                     }
-                    placeholder="Compartilhe uma análise, setup HFT ou visão de mercado..."
+                    aria-label="Legenda opcional"
+                    placeholder="Escreva uma legenda (opcional)"
                     style={{
                       width: '100%',
                       height: '80px',
@@ -1612,25 +1559,6 @@ const handleUploadCarrossel = async (e) => {
                     }}
                   />
 
-                  <div style={{ marginBottom: '12px' }}>
-                    <input
-                      type="text"
-                      placeholder="🔗 Link de vídeo do YouTube (Opcional)"
-                      value={youtubeLink}
-                      onChange={(e) =>
-                        setYoutubeLink(e.target.value)
-                      }
-                      style={{
-                        width: '100%',
-                        padding: '10px',
-                        borderRadius: '8px',
-                        border: '1px solid #cbd5e1',
-                        fontSize: '12px',
-                        boxSizing: 'border-box',
-                      }}
-                    />
-                  </div>
-
                   <div
                     style={{
                       marginBottom: '12px',
@@ -1643,7 +1571,7 @@ const handleUploadCarrossel = async (e) => {
                       fontWeight: '600',
                     }}
                   >
-                    ✨ Um único botão para fotos e vídeos. Vídeos de até 1 minuto e 30 segundos.
+                    Adicione fotos ou vídeos de até 90 segundos.
                   </div>
 
                   <div
@@ -1817,7 +1745,7 @@ const handleUploadCarrossel = async (e) => {
                         cursor: 'pointer',
                       }}
                     >
-                      Publicar no Feed 🚀
+                      Publicar
                     </button>
                   </div>
                 </form>
@@ -1834,19 +1762,17 @@ const handleUploadCarrossel = async (e) => {
                 {!postsProntos&&<p role="status">Carregando publicações…</p>}
                 {erroPosts&&<p role="alert">{erroPosts} <button onClick={feed.retry}>Tentar novamente</button></p>}
                 {erroPostEmFoco&&<p role="alert">{erroPostEmFoco}</p>}
-                {postsProntos&&!erroPosts&&!posts.length&&<p>{meuPerfil.autenticado?'Nenhuma publicação disponível.':'Entre na sua conta para acompanhar as publicações.'}</p>}
+                {postsProntos&&!erroPosts&&mediaPosts.length===0&&!postEmFoco&&<p>{meuPerfil.autenticado?'Ainda não há fotos ou vídeos nesta seleção.':'Entre na sua conta para acompanhar e publicar fotos e vídeos.'}</p>}
                 {meuPerfil.autenticado&&postsProntos&&posts.length>0&&<div role="group" aria-label="Ordem das publicações"
                   style={{display:'flex',flexWrap:'wrap',gap:'8px'}}>
                   <button type="button" aria-pressed={feed.personalized} onClick={()=>feed.setPersonalized(true)}>Para você</button>
                   <button type="button" aria-pressed={!feed.personalized} onClick={()=>feed.setPersonalized(false)}>Mais recentes</button>
                   <button type="button" onClick={feed.clearOrganicChoices}>Limpar preferências da sessão</button>
                 </div>}
-                {postsProntos&&posts.length>0&&feed.organicPosts.length===0&&!postEmFoco&&
-                  <p>Nenhuma publicação neste filtro. Você pode limpar as preferências da sessão.</p>}
                 {(postEmFoco?[
                   ...posts.filter(p=>p.id===postEmFoco),
-                  ...feed.organicPosts.filter(p=>p.id!==postEmFoco)
-                ]:feed.organicPosts).map((p) => (
+                  ...mediaPosts.filter(p=>p.id!==postEmFoco)
+                ]:mediaPosts).map((p) => (
                   <div className="jenios-social-post-frame" key={p.id} id={`jenios-post-${p.id}`}
                     onPauseCapture={event=>feed.recordOrganicWatch(p,event)}
                     onEndedCapture={event=>feed.recordOrganicWatch(p,event)}
@@ -1857,7 +1783,6 @@ const handleUploadCarrossel = async (e) => {
                     indiceCarrossel={indiceCarrossel[p.id] || 0}
                     onMudarFoto={mudarFotoCarrossel}
                     onCurtir={curtirPost}
-                    onRepostar={repostarPost}
                     onCompartilhar={copiarLinkPost}
                     onShareStory={compartilharStory}
                     onVisitarPerfil={visitarPerfil}
@@ -1881,19 +1806,6 @@ const handleUploadCarrossel = async (e) => {
 
               </div>
 
-            {/* COLUNA DIREITA */}
-            <div className="social-feed-tools"
-              style={{
-                display: 'flex',
-                flexDirection: 'column',
-                gap: '20px',
-              }}
-            >
-              <SocialSidebarPremium operadores={rankingOperadores} onOpenRanking={() => {setAbaAtiva('ranking');window.scrollTo({top:0,behavior:'smooth'});}} />
-
-              {/* VALIDADOR DE CRIPTOATIVOS */}
-              <div id="jenios-cripto-mobile"><CryptoValidator /></div>
-            </div>
           </div>
         )}
 

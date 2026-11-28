@@ -1007,7 +1007,7 @@ export default function SocialPostCard({
       </div>
 
       {/* REPOSTAR */}
-      <div
+      {onRepostar && <div
         style={{
           padding: '0 20px 12px',
           backgroundColor: '#f8fafc',
@@ -1030,7 +1030,7 @@ export default function SocialPostCard({
         >
           🔄 Repostar na JENIOS
         </button>
-      </div>
+      </div>}
 
       {/* COMENTÁRIOS */}
       {commentError&&<p role="alert">{commentError}</p>}

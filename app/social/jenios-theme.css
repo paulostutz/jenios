@@ -238,3 +238,23 @@
  .jenios-social-direct-drawer {right:8px;bottom:calc(72px + env(safe-area-inset-bottom,0px));
   width:calc(100vw - 16px);max-height:min(590px,calc(100dvh - 125px));}
 }
+
+/* The unified Jenios app keeps the media feed free of the financial side rail. */
+.jenios-social-surface.jenios-short-feed {padding: 0 0 calc(85px + env(safe-area-inset-bottom)) !important;}
+.jenios-short-feed .jn-short-shell {padding: 14px 12px 0 !important;}
+.jenios-short-feed .social-main-header {padding: 12px 14px !important; margin-bottom:14px !important;}
+.jenios-short-feed .social-main-header .social-header-link,.jenios-short-feed .social-main-header .social-header-user-signout {display:inline-flex !important;}
+.jn-social-title {display:flex;align-items:center;gap:8px;flex-wrap:wrap;}
+.jn-social-account {position:relative;}
+.jn-social-account summary {cursor:pointer;min-height:44px;display:flex;align-items:center;font-size:12px;font-weight:650;color:#18468c;}
+.jn-social-account > div {position:absolute;right:0;top:100%;z-index:80;min-width:170px;padding:5px;background:#fff;border:1px solid #dce6f5;border-radius:12px;box-shadow:0 10px 30px #193a5926;}
+.jn-social-account button {display:block;width:100%;min-height:41px;background:white;color:#193954;border:0;text-align:left;font:inherit;font-size:13px;padding:8px;cursor:pointer;}
+.jn-social-account button:hover,.jn-social-account button:focus-visible {background:#eaf3ff;}
+body:has(.jn-inner-dock)>a[href="/mobile.html"]{display:none!important;}
+.jn-finance-page {padding-bottom:calc(94px + env(safe-area-inset-bottom))!important;}
+.jn-finance-tools {max-width:1000px;margin:0 auto 24px;background:#f7faff;color:#152b51;border-radius:16px;padding:18px;box-sizing:border-box;}
+.jn-finance-tools h1 {margin:0 0 12px;font:750 28px/1.2 system-ui,sans-serif;}
+.jn-finance-link-grid {display:grid;grid-template-columns:repeat(auto-fit,minmax(124px,1fr));gap:8px;margin-bottom:14px;}
+.jn-finance-link-grid>* {display:grid;align-content:center;min-height:47px;padding:8px 10px;border:1px solid #dce7f5;border-radius:10px;background:white;color:#1455ba;text-decoration:none;font:650 13px/1.3 system-ui,sans-serif;}
+.jn-finance-link-grid span {color:#576c87;}
+.jn-finance-link-grid small {font-weight:400;}

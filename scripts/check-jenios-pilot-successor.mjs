@@ -10,7 +10,7 @@ const BASE='1ce7fb1baa42ad3dfb919f10fc8e06e0adbfdd48';
 const BASE_TREE='e45c0287e52321fe9d7c9f765eab1533d04290f4';
 const MANIFEST='docs/release/JENIOS-PILOT-SUCCESSOR.json';
 const SELF='scripts/check-jenios-pilot-successor.mjs';
-const pin='bf810f679a4e2aca5379cdf29fea61ec024abb191d3a92b1545ebbdefee5ea43';
+const pin='336c1ff604d5ff0f61ec81598625733a606752c1f866d151a7ad63b51ccd45c4';
 const digest=bytes=>createHash('sha256').update(bytes).digest('hex');
 const planEnv=(env,head)=>{
  const scope=checkReversoRevpub002Environment(env);

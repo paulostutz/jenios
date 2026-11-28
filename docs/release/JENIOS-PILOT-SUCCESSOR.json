@@ -29,9 +29,9 @@
     "lib/social/feed-view.mjs": "808c0d8f80e66c9c9715f1a1dcc3877ed664e4518f721d65182e15f12eb497f0",
     "package-lock.json": "6d7fd535c6a4f2d78512516d3cdc488fb21dfa6b5b49b2969752622e442bc7e1",
     "package.json": "db772b064380c5fa5417f87a8857d90e1a53f17154365e26c3d811ab77a62260",
-    "public/jenios-mobile-sw.js": "9749be0e0670605e965a11879621cfd29520d2150df6919e26526d98d44cbe9a",
+    "public/jenios-mobile-sw.js": "1d9fcfc4f24375f44ce38c7f6eae30a82b46505b7aa4c854ba73b7bb9dd3b1e8",
     "public/mobile.html": "a618519d0e12541642a8e3d2664630b1f7cda058d0f33c22384606a255879064",
-    "public/mobile/entry.css": "88a4777abb48f505939dbae787511fc627b765a5b26bef55cecea51358121de5",
+    "public/mobile/entry.css": "0cb5d7922adfa331206749d2696c78bdf51f13d9379af1bd3504d9921e7dfc98",
     "public/mobile/entry.js": "133cdcbfa1970ee0abe5ccf39de4de823d54d52d3167dc38253f39549c9392e2",
     "tests/socialOrganicRecommendations.test.mjs": "8b02f0e14d43c4d40c7f4d63b2d7cfe3c08cfa409ba6ee085306ac0f4620662e"
   }

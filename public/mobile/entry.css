@@ -76,7 +76,7 @@ main.jenios-start{--ink:#211c30;--muted:#635d73;--brand:#6234bf;--line:#e9e5f1;m
 .jn-start-install button{min-height:44px;border:0;background:var(--brand);color:#fff;border-radius:10px;font:inherit;font-weight:680;padding:8px 13px;cursor:pointer}
 .jn-start-footer{display:flex;align-items:center;justify-content:space-between;font-size:12px;color:var(--muted);margin-top:7px}
 .jn-start-footer a{color:var(--brand);min-height:44px;display:flex;align-items:center}
-.jn-start-nav{position:fixed;z-index:2;left:50%;transform:translateX(-50%);bottom:0;width:min(100%,1016px);display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:1px;padding:5px 5px calc(5px + env(safe-area-inset-bottom));background:#fff;border:1px solid var(--line);border-radius:18px 18px 0 0;box-shadow:0 -6px 24px #392c5a12}
+.jn-start-nav{position:fixed;z-index:2;inset:auto 0 0;width:100%;box-sizing:border-box;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:1px;padding:3px max(4px,env(safe-area-inset-right,0px),calc((100% - 998px)/2)) calc(3px + env(safe-area-inset-bottom,0px)) max(4px,env(safe-area-inset-left,0px),calc((100% - 998px)/2));background:#fff;border-top:1px solid var(--line,#e4e9f4)}
 .jn-start-nav>a,.jn-start-unavailable{display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:54px;gap:3px;border-radius:11px;font-weight:690;font-size:11px;color:#575067;line-height:1.07}
 .jn-start-nav svg{width:20px;height:20px}
 .jn-start-nav [aria-current="page"]{color:var(--brand);background:#efe8fd}
@@ -86,7 +86,7 @@ main.jenios-start{--ink:#211c30;--muted:#635d73;--brand:#6234bf;--line:#e9e5f1;m
 .jn-start-sr{position:absolute;width:1px;height:1px;padding:0;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;clip-path:inset(50%)}
 @media (hover:hover){.jn-start-account-panel a:hover,.jn-start-results a:hover,.jn-start-quick a:hover,.jn-start-nav a:hover{background:#f1ecfa}.jn-start-business a:hover{box-shadow:0 4px 12px #29184c14}.jn-start-discover a:hover{filter:brightness(.97)}}
 @media (max-width:390px){.jn-start-account summary span{display:none}}
-@media (min-width:690px){.jn-start-hero{min-height:247px}.jn-start-hero-art{width:360px;height:360px;right:-35px;top:-113px}.jn-start-hero-art span{right:118px;bottom:70px;font-size:55px}.jn-start-quick{padding:13px 8px}.jn-start-business{grid-template-columns:repeat(4,minmax(0,1fr))}.jn-start-business a{padding:12px;min-height:90px}.jn-start-discover a{min-height:135px;padding:18px}.jn-start-nav{padding-left:20px;padding-right:20px}.jn-start-nav>a,.jn-start-unavailable{font-size:12px}}
+@media (min-width:690px){.jn-start-hero{min-height:247px}.jn-start-hero-art{width:360px;height:360px;right:-35px;top:-113px}.jn-start-hero-art span{right:118px;bottom:70px;font-size:55px}.jn-start-quick{padding:13px 8px}.jn-start-business{grid-template-columns:repeat(4,minmax(0,1fr))}.jn-start-business a{padding:12px;min-height:90px}.jn-start-discover a{min-height:135px;padding:18px}.jn-start-nav>a,.jn-start-unavailable{font-size:12px}}
 @media (display-mode:standalone){.jn-start-install{display:none}}
 /* Same top card on the site and the installed app. */
 main.jenios-start{--brand:#245bc7;--line:#e4e9f4;background:#f3f6fb}
@@ -126,7 +126,6 @@ body:has(.jenios-start){background:#f3f6fb!important}
 .jn-start-services .jn-start-icon svg{width:19px;height:19px}
 .jn-start-business a{min-height:61px}
 .jn-start-discover a{min-height:113px}
-.jn-start-nav{border-color:var(--line,#e4e9f4);bottom:max(5px,env(safe-area-inset-bottom));padding:3px 4px;border-radius:18px;width:min(calc(100% - 12px),998px);background:#fffffff7;box-shadow:0 5px 25px #263c6333}
 .jn-start-nav>a{color:#4d566b;text-decoration:none}
 .jn-start-nav>a:hover{background:#edf2fc}
 .jn-start-nav [aria-current="page"]{color:var(--brand,#245bc7);background:#e7f0ff}

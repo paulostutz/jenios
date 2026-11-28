@@ -132,3 +132,6 @@ body:has(.jenios-start){background:#f3f6fb!important}
 .jn-start-nav svg{fill:none;stroke:currentColor;stroke-width:1.65;stroke-linecap:round;stroke-linejoin:round}
 .jn-start-unavailable{color:#666e80}
 @media(min-width:690px){.jn-start-top{padding-bottom:13px}.jn-start-head{min-height:67px}.jn-start-hero-art{width:280px;height:280px;right:14px;top:-70px}.jn-start-hero-art span{right:62px;bottom:93px}.jn-start-quick{max-width:620px}.jn-start-section{padding:16px}.jn-start-services .jn-start-icon{height:39px;width:39px}}
+
+.jn-start-business .jn-brand-icon{background:transparent;padding:0}
+.jn-start-business .jn-brand-icon img{display:block;width:100%;height:100%;object-fit:contain;border-radius:8px}

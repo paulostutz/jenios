@@ -29,9 +29,13 @@
     "lib/social/feed-view.mjs": "808c0d8f80e66c9c9715f1a1dcc3877ed664e4518f721d65182e15f12eb497f0",
     "package-lock.json": "6d7fd535c6a4f2d78512516d3cdc488fb21dfa6b5b49b2969752622e442bc7e1",
     "package.json": "db772b064380c5fa5417f87a8857d90e1a53f17154365e26c3d811ab77a62260",
-    "public/jenios-mobile-sw.js": "1d9fcfc4f24375f44ce38c7f6eae30a82b46505b7aa4c854ba73b7bb9dd3b1e8",
-    "public/mobile.html": "a618519d0e12541642a8e3d2664630b1f7cda058d0f33c22384606a255879064",
-    "public/mobile/entry.css": "0cb5d7922adfa331206749d2696c78bdf51f13d9379af1bd3504d9921e7dfc98",
+    "public/jenios-mobile-sw.js": "3577f3cfe123d8d51802bc8ec142f8928c6533cc9edf09ef266ff1fd7074bdb7",
+    "public/mobile.html": "ff8f8024965f52abb0d1c6223a3c8b824b2a0cf497b79536f0ec9f7ba189a21b",
+    "public/mobile/brands/chefe.png": "cc88e3c4d7708fe2d480f616ce6476e28e730147d3065844a7e8bf37c217f541",
+    "public/mobile/brands/kivoryn.png": "b343dec1662ab9791d9a558e4f1fd13015b284b4465932a4ae3a7c170996bc72",
+    "public/mobile/brands/letter.png": "0444264db2038f30c82ead555161d7a6c13106b59210216d25b434ea8f015e00",
+    "public/mobile/brands/treino.png": "e0a40a4793a267ed6abada5dba809ade1c6215bebba2e341c7a46b8c9b035087",
+    "public/mobile/entry.css": "ee9080443667e3fe4f2b3c1e31070309c943b5a4c4f092df8e034cd7ff60fd9a",
     "public/mobile/entry.js": "133cdcbfa1970ee0abe5ccf39de4de823d54d52d3167dc38253f39549c9392e2",
     "tests/socialOrganicRecommendations.test.mjs": "8b02f0e14d43c4d40c7f4d63b2d7cfe3c08cfa409ba6ee085306ac0f4620662e"
   }

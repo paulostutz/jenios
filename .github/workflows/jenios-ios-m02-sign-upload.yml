@@ -23,7 +23,7 @@ jobs:
           ref: 54e09fe89487d68417e3c9be291356bca4006c1a
           path: product
           persist-credentials: false
-          fetch-depth: 3
+          fetch-depth: 4
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
         with:
           node-version: '24'

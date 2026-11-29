@@ -6,6 +6,7 @@ import NewTokenRadar from '../components/NewTokenRadar';
 import ResponsiveTradingViewChart from '../components/platform/ResponsiveTradingViewChart';
 import {BrandLockup,BrandFooter} from '../components/brand/BrandSignature';
 import PlatformStrategyLab from '../components/platform/PlatformStrategyLab';
+import {usePlatformPortalEntry} from '../components/platform/PlatformAuthGuard';
 import useTrendsData from '../components/useTrendsData';
 import {dashboardHubModule} from '../../lib/platform/dashboard-trends.mjs';
 import terminal from '../components/platform/Terminal.module.css';
@@ -17,6 +18,7 @@ import {loadAccountRisk,NO_EVIDENCE} from '../../lib/platform/risk-client.mjs';
 import {readSimulatedBalance,writeSimulatedBalance,readSimulationPaused,writeSimulationPaused} from '../../lib/platform/simulation-account.mjs';
 
 export default function DashboardPage() {
+  const portalEntry=usePlatformPortalEntry();
   const [modoReversoAtivo, setModoReversoAtivo] = useState(false);
   const [diagnosticoConcluido, setDiagnosticoConcluido] = useState(false);
   const [diagnosticoBackend, setDiagnosticoBackend] = useState('Verificando');
@@ -50,6 +52,10 @@ export default function DashboardPage() {
   },()=>loadAccountRisk(supabase)),[]);
 
   const solicitarContaReal = () => {
+    if (!portalEntry) {
+      setStatusMensagem('Para conectar uma corretora ou solicitar acesso à conta real, entre ou crie sua conta. Você pode continuar no simulador sem cadastro.');
+      return;
+    }
     if (!diagnosticoConcluido) {
       setStatusMensagem('Para iniciar a conta real é necessário concluir o Diagnóstico Comportamental, disponível nesta Dashboard. Você pode continuar no simulador.');
       return;
@@ -222,6 +228,7 @@ export default function DashboardPage() {
           <a href="/diagnostico" style={{display:'inline-block',padding:'10px 14px',background:'#7c3aed',color:'#fff',textDecoration:'none',fontSize:12,borderRadius:9,fontWeight:800}}>
             {diagnosticoConcluido ? 'Consultar diagnóstico' : 'Fazer diagnóstico'}
           </a>
+          {!portalEntry && <p><a href="/platform/entrar?next=%2Fdashboard">Entrar ou criar conta</a> para conectar uma corretora ou solicitar acesso à conta real.</p>}
           <p style={{fontSize:11,color:'#64748b',margin:'10px 0 0'}}>A autorização real também depende de autenticação, confirmação da conta e integração de corretora validada no servidor. Situação: {diagnosticoBackend}.</p>
         </section>
 

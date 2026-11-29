@@ -33,6 +33,7 @@ export default function LandingPagePro() {
           </p>
           <div style={{display:'flex',justifyContent:'center',gap:12,flexWrap:'wrap'}}>
             <a href="/platform/entrar?next=%2Fdashboard" style={{padding:'13px 20px',borderRadius:10,background:'#7c3aed',color:'#fff',textDecoration:'none',fontWeight:800}}>Começar pelo simulador</a>
+            <a href="/cursos" style={{padding:'13px 20px',borderRadius:10,border:'1px solid #d8caff',color:'#f3ecff',textDecoration:'none',fontWeight:700}}>Cursos da Jenios</a>
             <a href="#jenios-plans" style={{padding:'13px 20px',borderRadius:10,border:'1px solid #a78bfa',color:'#e9d5ff',textDecoration:'none',fontWeight:700}}>Comparar planos</a>
           </div>
           <small style={{color:'#94a3b8'}}>Entre com a mesma conta da Social. O simulador usa valores fictícios.</small>

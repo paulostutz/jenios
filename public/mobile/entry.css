@@ -11,7 +11,7 @@ main.jenios-start{--ink:#211c30;--muted:#635d73;--brand:#6234bf;--line:#e9e5f1;m
 .jn-start-brand>span{width:40px;height:40px;background:white;border:1px solid var(--line);border-radius:13px;display:grid;place-items:center}
 .jn-start-brand img{object-fit:contain}
 .jn-start-account{position:relative;z-index:3}
-.jn-start-account summary{display:flex;align-items:center;justify-content:center;gap:8px;border:1px solid var(--line);min-width:44px;min-height:44px;padding:0 11px;background:#fff;color:#42345c;border-radius:13px;cursor:pointer;font-size:12px;font-weight:670;list-style:none}
+.jn-start-account summary{display:flex;align-items:center;justify-content:center;border:1px solid var(--line);width:44px;height:44px;padding:0;background:#fff;color:#42345c;border-radius:13px;cursor:pointer;font-size:12px;font-weight:670;list-style:none}
 .jn-start-account summary::-webkit-details-marker{display:none}
 .jenios-start svg{fill:none;stroke:currentColor;stroke-width:1.65;stroke-linecap:round;stroke-linejoin:round;width:23px;height:23px;flex:none}
 .jn-start-account summary svg{width:19px;height:19px;color:var(--brand)}
@@ -85,7 +85,6 @@ main.jenios-start{--ink:#211c30;--muted:#635d73;--brand:#6234bf;--line:#e9e5f1;m
 .jn-start-unavailable small{font-size:8px;font-weight:500}
 .jn-start-sr{position:absolute;width:1px;height:1px;padding:0;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;clip-path:inset(50%)}
 @media (hover:hover){.jn-start-account-panel a:hover,.jn-start-results a:hover,.jn-start-quick a:hover,.jn-start-nav a:hover{background:#f1ecfa}.jn-start-business a:hover{box-shadow:0 4px 12px #29184c14}.jn-start-discover a:hover{filter:brightness(.97)}}
-@media (max-width:390px){.jn-start-account summary span{display:none}}
 @media (min-width:690px){.jn-start-hero{min-height:247px}.jn-start-hero-art{width:360px;height:360px;right:-35px;top:-113px}.jn-start-hero-art span{right:118px;bottom:70px;font-size:55px}.jn-start-quick{padding:13px 8px}.jn-start-business{grid-template-columns:repeat(4,minmax(0,1fr))}.jn-start-business a{padding:12px;min-height:90px}.jn-start-discover a{min-height:135px;padding:18px}.jn-start-nav>a,.jn-start-unavailable{font-size:12px}}
 @media (display-mode:standalone){.jn-start-install{display:none}}
 /* Same top card on the site and the installed app. */
@@ -135,3 +134,294 @@ body:has(.jenios-start){background:#f3f6fb!important}
 
 .jn-start-business .jn-brand-icon{background:transparent;padding:0}
 .jn-start-business .jn-brand-icon img{display:block;width:100%;height:100%;object-fit:contain;border-radius:8px}
+
+.jn-start-all-business{display:inline-flex;align-items:center;min-height:44px;color:#235dc8!important;font-weight:700;font-size:13px;white-space:nowrap}
+.jn-start-business .jn-start-external{font-size:17px}
+main.jn-directory{min-height:100dvh;box-sizing:border-box;background:#f3f6fb;color:#1c2841;padding:16px 14px calc(96px + env(safe-area-inset-bottom,0px))!important;font:15px/1.5 system-ui,sans-serif}
+.jn-directory-wrap{max-width:780px;margin:auto;display:grid;gap:12px}
+.jn-directory-back{width:max-content;max-width:100%;display:inline-flex;align-items:center;min-height:44px;font-weight:700;text-decoration:none;color:#174fae}
+.jn-directory-top{padding:20px;background:linear-gradient(122deg,#193f9a,#377ce7);border-radius:18px;color:white}
+.jn-directory-top img,.jn-directory-item img{border-radius:12px;object-fit:contain}
+.jn-directory-top h1{font-size:clamp(24px,6vw,36px);line-height:1.12;margin:6px 0}
+.jn-directory-top p,.jn-directory-panel p{margin:6px 0 12px}
+.jn-directory-list{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr));gap:10px}
+.jn-directory-panel,.jn-directory-item{border:1px solid #e4e9f4;background:white;border-radius:16px;padding:15px}
+.jn-directory-item{display:flex;gap:12px;align-items:center;color:inherit;text-decoration:none}
+.jn-directory-item strong,.jn-directory-item small{display:block}
+.jn-directory-item small,.jn-directory-panel p{color:#515f78}
+.jn-directory-arrow{margin-left:auto;font-size:24px;color:#235dc8}
+.jn-directory-panel h2{font-size:17px;margin:0 0 5px}
+.jn-directory-panel ul{margin:3px 0;padding-left:22px}
+.jn-directory-official{display:inline-flex;align-items:center;gap:6px;min-height:44px;color:#174fae;font-weight:700}
+
+
+/* Keep the official Kivoryn symbol aligned with its name, not the category. */
+.jn-start-business .jn-start-kivoryn{display:grid;grid-template-columns:32px minmax(0,1fr);align-content:center;align-items:start;column-gap:7px}
+.jn-start-kivoryn .jn-brand-icon{margin-top:1px}
+.jn-start-business .jn-start-kivoryn>span:nth-child(2){padding-right:0}
+.jn-start-kivoryn strong{overflow-wrap:normal;padding-right:6px}
+.jn-start-kivoryn strong span{display:inline-block}
+.jn-start-business .jn-start-kivoryn .jn-start-external{line-height:1;right:6px;font-size:14px}
+@media(max-width:350px){.jn-start-business .jn-start-kivoryn{grid-template-columns:26px minmax(0,1fr);column-gap:6px}.jn-start-business .jn-start-kivoryn .jn-brand-icon{width:26px;height:26px}}
+
+.jn-external-controls{display:flex;flex-wrap:wrap;gap:12px;margin-bottom:12px}
+.jn-external-controls label{flex:1 1 240px;min-width:0;display:grid;gap:5px;font-size:14px;font-weight:700}
+.jn-external-controls input,.jn-external-controls select{box-sizing:border-box;width:100%;min-height:44px;padding:8px 10px;border:1px solid #bccae2;color:#182440;background:#fff;border-radius:10px;font:inherit}
+.jn-external-list .jn-external-card{min-width:0;justify-content:space-between;align-items:stretch;padding:10px 12px}
+.jn-external-list .jn-external-card[hidden]{display:none}
+.jn-external-card>a{color:inherit;text-decoration:none;min-width:0;min-height:44px;flex:1;display:grid;align-content:center;overflow-wrap:anywhere}
+.jn-external-card button{width:44px;min-height:44px;flex:0 0 44px;background:#eff4ff;border:1px solid #d9e3f7;border-radius:10px;color:#174fae;font-size:23px;cursor:pointer}
+.jn-external-hint{font-size:12px;color:#52617d;margin:8px 0 2px}
+#jn-external-favorites a{align-items:center;min-height:54px;overflow-wrap:anywhere}
+#jn-external-favorites a>span{display:grid;gap:2px}
+#jn-external-favorites small{color:#52617d}
+
+
+.jn-start-business .jn-shortcut-all{grid-column:-2/-1}
+#jn-external-favorites a>span.jn-start-icon{display:grid;place-items:center}
+#jn-external-favorites a>span:not(.jn-start-icon){min-width:0}
+.jn-shortcut-all .jn-start-icon svg circle{fill:currentColor;stroke:none}
+/* Show four compact app shortcuts per row on phones. */
+@media(max-width:689px){
+  .jn-start-business,.jn-external-list,.jn-business-directory{grid-template-columns:repeat(4,minmax(0,1fr));gap:5px}
+  .jn-start-business a,.jn-start-business .jn-start-kivoryn{
+    display:grid;grid-template-columns:minmax(0,1fr);align-content:center;justify-items:center;
+    align-items:center;gap:3px;min-height:62px;padding:4px 2px;border-radius:12px;text-align:center;background:transparent;border-color:transparent
+  }
+  .jn-start-business a>span:nth-child(2),.jn-start-business .jn-start-kivoryn>span:nth-child(2){
+    min-width:0;width:100%;padding:0;gap:1px
+  }
+  .jn-start-business .jn-brand-icon,.jn-start-business .jn-start-kivoryn .jn-brand-icon{
+    margin:0;width:25px;height:25px;border-radius:8px
+  }
+  .jn-start-business strong,.jn-start-kivoryn strong{
+    font-size:clamp(10px,3.1vw,12px);line-height:1.16;overflow-wrap:anywhere;padding:0
+  }
+  .jn-start-business small,.jn-start-business .jn-start-external{display:none}
+  #jn-external-favorites a{min-height:62px}
+  .jn-start-business .jn-start-icon{width:27px;height:27px;border-radius:8px}
+  #jn-external-favorites small{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+  .jn-business-directory .jn-directory-item{
+    display:grid;grid-template-columns:minmax(0,1fr);justify-items:center;align-content:center;
+    gap:4px;min-height:64px;padding:5px 4px;border-radius:12px;text-align:center
+  }
+  .jn-business-directory .jn-directory-item img{width:26px;height:26px;border-radius:8px}
+  .jn-business-directory .jn-directory-item strong{font-size:12px;line-height:1.15;overflow-wrap:anywhere}
+  .jn-business-directory .jn-directory-item small,.jn-business-directory .jn-directory-arrow{display:none}
+  .jn-external-list .jn-external-card{
+    display:grid;grid-template-columns:minmax(0,1fr);justify-items:center;gap:0;min-width:0;padding:4px;
+    border-radius:12px;text-align:center
+  }
+  .jn-external-card>a{width:100%;min-height:44px;font-size:12px;line-height:1.2;padding-top:3px}
+  .jn-external-card small{font-size:9px;line-height:1.15;margin-top:3px}
+  .jn-external-card button{height:44px;margin-top:3px}
+}
+
+/* Brand badges are packed from verified publisher icons. */
+.jn-service-logo{--logo-size:32px;display:block;flex:none;width:var(--logo-size);height:var(--logo-size);object-fit:contain;border-radius:7px}
+.jn-service-sprite{
+  --logo-zoom:1;--shift-x:0;--shift-y:0;
+  background-image:url('/mobile/service-icons.webp');
+  background-repeat:no-repeat;
+  background-size:calc(var(--logo-size)*8*var(--logo-zoom)) calc(var(--logo-size)*9*var(--logo-zoom));
+  background-position:
+    calc(var(--logo-size)*(var(--tile-x)*var(--logo-zoom) + (1 - var(--logo-zoom))/2 + var(--shift-x)*var(--logo-zoom)))
+    calc(var(--logo-size)*(var(--tile-y)*var(--logo-zoom) + (1 - var(--logo-zoom))/2 + var(--shift-y)*var(--logo-zoom)))
+}
+.jn-category-title{font-size:15px;margin:0 0 8px}
+.jn-category-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+.jn-category-grid button{display:grid;justify-items:center;align-content:start;gap:3px;min-height:58px;padding:5px 2px;background:transparent;border:1px solid transparent;border-radius:11px;color:#253555;text-align:center;font:inherit;font-size:11px;font-weight:650;line-height:1.1;overflow-wrap:anywhere;cursor:pointer}
+.jn-category-grid button[aria-pressed=true]{background:#e2ebff;border-color:#bdcff1;color:#153b91}
+.jn-category-icon{display:grid;place-items:center;width:29px;height:29px;flex:none;border-radius:8px;background:#e6efff;color:#215ec6}
+.jn-category-icon svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:1.65;stroke-linecap:round;stroke-linejoin:round}
+.jn-external-card>a{justify-items:center;gap:3px}
+.jn-external-card>a small{margin-top:0}
+@media(min-width:690px){.jn-category-grid{grid-template-columns:repeat(6,minmax(0,1fr))}}
+@media(max-width:689px){
+ .jn-external-card>a{padding-inline:2px}
+ .jn-external-card .jn-service-logo{margin-bottom:2px}
+ .jn-external-card small{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+}
+
+
+.jn-finance-wrap{max-width:550px;gap:8px}
+.jn-finance-heading{padding:8px 4px 2px}
+.jn-finance-heading h1{font-size:clamp(23px,6vw,29px);line-height:1.15;margin:0}
+.jn-finance-shortcuts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));grid-auto-rows:minmax(88px,auto);gap:8px;padding:4px 0}
+.jn-finance-shortcuts>a,.jn-finance-shortcuts>div{
+  display:grid;grid-template-rows:38px auto;justify-items:center;align-content:start;gap:5px;
+  min-width:0;padding:9px 4px;border:1px solid #e4eaf5;border-radius:12px;color:#20355a;
+  background:#fff;text-align:center;text-decoration:none
+}
+.jn-finance-shortcuts>a:is(:hover,:focus-visible){background:#e4edff}
+.jn-finance-shortcuts .jn-category-icon{width:38px;height:38px;border-radius:9px}
+.jn-finance-shortcuts .jn-category-icon svg{width:22px;height:22px}
+.jn-finance-shortcuts strong{min-width:0;font-size:clamp(11px,3.2vw,13px);line-height:1.16;overflow-wrap:anywhere}
+.jn-finance-shortcuts small{font-size:9px;line-height:1;color:#52617d}
+.jn-finance-brand{width:38px;height:38px;border-radius:9px;object-fit:contain}
+
+.jn-home-categories a{display:grid;justify-items:center;align-content:center;gap:4px;text-align:center}
+.jn-home-categories .jn-category-icon{width:27px;height:27px}
+.jn-home-categories .jn-shortcut-all circle{fill:currentColor;stroke:none}
+@media(max-width:689px){.jn-home-categories strong{font-size:clamp(10px,3vw,12px)}}
+
+
+.jn-home-categories a,.jn-start-business .jn-shortcut-all{
+  grid-template-rows:32px minmax(26px,auto);align-content:start;align-items:start;gap:5px
+}
+.jn-home-categories a>.jn-category-icon,.jn-start-business .jn-shortcut-all>.jn-start-icon{width:32px;height:32px}
+.jn-home-categories a>strong,.jn-start-business .jn-shortcut-all>strong{align-self:start}
+.jn-category-grid button{grid-template-rows:32px minmax(24px,auto)}
+.jn-category-grid button .jn-category-icon{width:32px;height:32px}
+:is([data-category="mobilidade"],a[href$="categoria=mobilidade"])>.jn-category-icon{background:#dff5ee;color:#047963}
+:is([data-category="compras"],a[href$="categoria=compras"])>.jn-category-icon{background:#ffe9d9;color:#b8480c}
+:is([data-category="viagens"],a[href$="categoria=viagens"],[data-category="voos-br"],[data-category="voos-int"])>.jn-category-icon{background:#e9e4ff;color:#5b37c8}
+:is([data-category="bancos"],a[href$="categoria=bancos"],[data-category="globais"])>.jn-category-icon{background:#e2edff;color:#245dcc}
+:is([data-category="publico"],a[href$="categoria=publico"])>.jn-category-icon{background:#fce5ee;color:#a92660}
+:is([data-category="cripto"],a[href$="categoria=cripto"],[data-category="corretoras"],[data-category="carteiras"])>.jn-category-icon{background:#fff1cd;color:#925109}
+:is([data-category="telefonia"],a[href$="categoria=telefonia"],[data-category="esim"])>.jn-category-icon{background:#dff4ff;color:#075f91}
+[data-category="comida"]>.jn-category-icon{background:#ffebdf;color:#aa3c15}
+[data-category="eventos"]>.jn-category-icon{background:#f5e4ff;color:#7c3baa}
+[data-category="onibus"]>.jn-category-icon{background:#e3f5df;color:#267342}
+[data-category="favorites"]>.jn-category-icon{background:#fff1cd;color:#8b4a09}
+
+@media(max-width:689px){
+  .jn-start-business{margin-inline:-6px;gap:3px}
+  #negocios .jn-start-business a,#jn-external-favorites a,.jn-home-categories a{
+    display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:28px minmax(32px,auto);
+    align-content:start;align-items:start;justify-items:center;gap:6px;min-height:74px;padding:4px 2px
+  }
+  #negocios .jn-start-business a .jn-brand-icon,
+  .jn-home-categories a>.jn-category-icon,
+  .jn-start-business .jn-shortcut-all>.jn-start-icon{width:28px;height:28px;align-self:start}
+  .jn-start-quick strong,.jn-start-services strong,.jn-start-business strong,
+  .jn-external-card strong,.jn-business-directory .jn-directory-item strong{
+    font-size:clamp(12px,3.55vw,14px);font-weight:600;line-height:1.16;
+    max-width:100%;overflow-wrap:anywhere
+  }
+  .jn-start-services .jn-start-icon{width:28px;height:28px}
+  .jn-start-services .jn-start-icon svg{width:18px;height:18px}
+  #negocios .jn-start-business a>span:nth-child(2),#jn-external-favorites a>span:nth-child(2),
+  .jn-home-categories a>strong{align-self:start}
+  #jn-external-favorites .jn-service-logo{align-self:start}
+  :is(#jn-external-favorites,.jn-external-card) .jn-service-logo{--logo-size:28px}
+  .jn-external-card .jn-category-icon,#jn-external-favorites .jn-start-icon{width:28px;height:28px}
+  .jn-external-card>a{grid-template-rows:28px minmax(32px,auto);align-content:start;align-items:start}
+  .jn-external-card>a .jn-service-logo{margin:0}
+  .jn-external-card small.jn-service-coverage{
+    position:static;width:auto;height:auto;margin:0;clip-path:none;white-space:normal
+  }
+}
+
+.jn-start-services .jn-atlas-service{background:#eaf8f4}
+.jn-atlas-service img{display:block;width:100%;height:100%;object-fit:contain}
+:is([data-category="cursos"],a[href$="categoria=cursos"])>.jn-category-icon{background:#e2f5e5;color:#216a44}
+a[href$="categoria=comida"]>.jn-category-icon{background:#ffebdf;color:#aa3c15}
+a[href$="categoria=eventos"]>.jn-category-icon{background:#f5e4ff;color:#7c3baa}
+a[href$="categoria=globais"]>.jn-category-icon{background:#dceff9;color:#156384}
+#jn-external-catalog{overflow-anchor:none}
+.jn-home-categories a,.jn-external-card>a,.jn-category-grid button{touch-action:manipulation}
+
+body:has(main.jn-directory){background:#f3f6fb!important;color-scheme:light}
+.jn-local-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.jn-local-actions>a{min-height:48px;display:flex;align-items:center;gap:8px;padding:6px 8px;background:#f8faff;border:1px solid #e4eaf5;border-radius:11px;font-size:12px;line-height:1.2}
+.jn-local-actions>a:nth-child(2) .jn-category-icon{background:#e4f6eb;color:#216a44}
+.jn-local-actions strong{min-width:0;overflow-wrap:anywhere}
+@media(max-width:350px){.jn-local-actions>a{padding:5px;gap:5px}}
+
+.jn-directory .jn-external-card button[hidden],.jn-favorites-edit[hidden]{display:none!important}
+.jn-external-card button[data-favorite]{width:auto;max-width:100%;font-size:12px;padding-inline:5px}
+.jn-favorites-edit{font:inherit;min-height:44px;margin-block:8px 2px;padding:0 9px;color:#174fae;background:transparent;border:0;text-decoration:underline;cursor:pointer}
+
+.jn-directory-group h2{margin:2px 0 8px;font-size:16px;color:#213758}
+.jn-directory-group[hidden]{display:none!important}
+.jn-directory-group .jn-external-list{grid-template-columns:repeat(4,minmax(0,1fr))}
+.jn-directory-group img.jn-service-logo{background:none;object-fit:contain}
+.jn-directory-actions{display:flex;align-items:center;flex-wrap:wrap;gap:12px}
+.jn-directory-actions .jn-favorites-edit{margin:0}
+#jn-external-status:empty{display:none}
+
+/* Keep the shared brand and a fixed icon row across all business tiles. */
+.jn-platform-brand{display:block;object-fit:contain;max-width:100%;max-height:100%}
+@media(max-width:689px){
+  .jn-business-directory .jn-directory-item{
+    grid-template-rows:28px minmax(32px,auto);align-content:start;align-items:start;
+    gap:6px;min-height:74px;min-width:0;padding:4px 2px
+  }
+  .jn-business-directory .jn-directory-item>img,
+  .jn-business-directory .jn-directory-item>.jn-category-icon,
+  #negocios .jn-start-business .jn-start-icon{width:28px;height:28px}
+  .jn-business-directory .jn-directory-item .jn-category-icon>img{width:100%;height:100%}
+  .jn-business-directory .jn-directory-item>span:nth-child(2){min-width:0;width:100%}
+  #negocios .jn-start-business .jn-start-kivoryn strong,
+  .jn-business-directory .jn-directory-item .jn-kivoryn-name,
+  #jn-extra-companies + .jn-external-list .jn-kivoryn-name{
+    font-size:clamp(9px,2.85vw,12px);overflow-wrap:normal;line-height:1.16
+  }
+  .jn-start-kivoryn strong>span,.jn-kivoryn-name>span{display:block;white-space:nowrap}
+}
+
+/* Compensate only for the transparent borders in the supplied brand images. */
+a[href="/negocios/flow"] :is(.jn-service-logo,.jn-start-icon img,.jn-directory-item img){transform:scale(1.22)}
+.jn-directory-item[href="/negocios/flow"] img{transform:scale(1.22)}
+.jn-start-business a[href="/negocios/atlas"] img,.jn-atlas-service img{transform:scale(1.32)}
+.jn-platform-brand{transform:scale(1.10)}
+
+/* Optical framing of publisher images with generous whitespace inside a sprite tile. */
+.jn-service-sprite[data-brand="uber"]{--logo-zoom:1.15;--shift-x:0.0000;--shift-y:0.0000}
+.jn-service-sprite[data-brand="google-maps"]{--logo-zoom:1.15;--shift-x:-0.0078;--shift-y:0.0000}
+.jn-service-sprite[data-brand="shopee"]{--logo-zoom:1.77;--shift-x:0.0000;--shift-y:-0.0078}
+.jn-service-sprite[data-brand="shein"]{--logo-zoom:1.72;--shift-x:0.0000;--shift-y:0.0000}
+.jn-service-sprite[data-brand="decolar"]{--logo-zoom:1.38;--shift-x:0.0078;--shift-y:0.0000}
+.jn-service-sprite[data-brand="trip-com"]{--logo-zoom:3;--shift-x:0.0000;--shift-y:0.0000}
+.jn-service-sprite[data-brand="tap"]{--logo-zoom:1.15;--shift-x:0.0000;--shift-y:0.0078}
+.jn-service-sprite[data-brand="american-airlines"]{--logo-zoom:1.72;--shift-x:0.0000;--shift-y:0.0000}
+.jn-service-sprite[data-brand="qatar-airways"]{--logo-zoom:3;--shift-x:0.0078;--shift-y:0.0000}
+.jn-service-sprite[data-brand="taag"]{--logo-zoom:1.22;--shift-x:-0.0078;--shift-y:0.0000}
+.jn-service-sprite[data-brand="banco-do-brasil"]{--logo-zoom:1.72;--shift-x:0.0000;--shift-y:0.0000}
+.jn-service-sprite[data-brand="revolut"]{--logo-zoom:1.31;--shift-x:-0.0156;--shift-y:0.0000}
+.jn-service-sprite[data-brand="western-union"]{--logo-zoom:1.15;--shift-x:0.0000;--shift-y:0.0000}
+.jn-service-sprite[data-brand="e-notariado"]{--logo-zoom:1.9;--shift-x:0.0000;--shift-y:0.0078}
+.jn-service-sprite[data-brand="consultar-nota-de-servico-nfs-e"]{--logo-zoom:3;--shift-x:0.0000;--shift-y:0.0000}
+.jn-service-sprite[data-brand="mercado-bitcoin"]{--logo-zoom:1.15;--shift-x:0.0000;--shift-y:0.0000}
+.jn-service-sprite[data-brand="coinbase"]{--logo-zoom:1.06;--shift-x:0.0000;--shift-y:0.0000}
+.jn-service-sprite[data-brand="metamask"]{--logo-zoom:1.2;--shift-x:0.0000;--shift-y:0.0000}
+.jn-service-sprite[data-brand="udemy"]{--logo-zoom:1.08;--shift-x:0.0000;--shift-y:-0.0078}
+
+/* Individual Chefe tools in Nossas empresas. */
+.jn-product-icon[data-product="chefe-tradutor"]{background:#dceeff;color:#1853a0}
+.jn-product-icon[data-product="chefe-idiomas"]{background:#f1e4ff;color:#7134a5}
+.jn-product-icon[data-product="chefe-advogado"]{background:#ffe8ce;color:#915011}
+.jn-product-icon[data-product="chefe-inss"]{background:#ddf5e6;color:#176742}
+.jn-external-card .jn-product-access{
+  position:static;width:auto;height:auto;margin:0;clip-path:none;text-align:center;white-space:normal;
+  color:#43536d;font-size:10px;line-height:1.1;font-weight:600;overflow-wrap:normal
+}
+.jn-external-card.jn-product-card:has([data-product="chefe-idiomas"]) .jn-product-access{color:#663190}
+@media(max-width:689px){.jn-external-card.jn-product-card>a{grid-template-rows:28px minmax(27px,auto) auto;row-gap:3px}.jn-product-card .jn-product-access{font-size:clamp(8px,2.6vw,10px)}}
+
+/* Official institute mark, unchanged: identify the subject, not the provider. */
+.jn-product-icon[data-product="chefe-inss"]{background:white}
+.jn-product-icon .jn-product-official-image{display:block;width:100%;height:100%;object-fit:contain;transform:none}
+.jn-product-caption{display:block;font-size:9px;font-weight:600;line-height:1.15;color:#405573;text-align:center}
+
+/* Travel categories and official public-service shortcut markers. */
+:is([data-travel-category="seguro-viagem"]>.jn-category-icon,[data-travel-glyph="seguro-viagem"]){background:#d9f4ec;color:#176553}
+:is([data-travel-category="aluguel-de-carros"]>.jn-category-icon,[data-travel-glyph="aluguel-de-carros"]){background:#e3edff;color:#204c96}
+[data-travel-glyph="china-arrival-card"]{background:#ffe9e9;color:#9c2a30}
+[data-travel-glyph="civp"]{background:#dcf4e9;color:#215c47}
+:is([data-travel-glyph="etias"],[data-travel-glyph="ees"]){background:#e4edff;color:#284aa8}
+
+:is([data-travel-category="trade"]>.jn-category-icon,[data-travel-glyph="trade"]){background:#e2f4e8;color:#166642}
+
+/* Match area, not image width, for horizontal official marks. */
+.jn-product-icon[data-product="chefe-inss"]{width:36px;min-width:36px;height:28px;justify-self:center;position:relative;overflow:hidden;background:transparent;border-radius:0}
+.jn-product-icon[data-product="chefe-inss"]>img.jn-product-official-image{display:block;position:absolute;left:0;top:50%;width:79px;height:auto;max-width:none;transform:translateY(-50%);border-radius:0}
+img.jn-service-logo:is([data-brand="correios"],[data-brand="correios-celular"],[data-brand="claro"]){width:44px;height:var(--logo-size,32px);max-width:100%;object-fit:cover;border-radius:0}
+img.jn-service-logo[data-brand="chubb"]{width:61px;height:var(--logo-size,32px);max-width:100%;object-fit:contain;padding:3px}
+/* Crop the yellow symbol from the official lockup; the card supplies the name. */
+img.jn-service-logo[data-brand="world-nomads"]{box-sizing:border-box;width:var(--logo-size,32px);height:var(--logo-size,32px);object-fit:cover;object-position:left center;padding:calc(var(--logo-size,32px)*.09) calc(var(--logo-size,32px)*.17);background:#1d2028}
+.jn-brand-attribution{font-size:11px;color:#465b75;margin:8px 0 0}
+[data-category="comida"]>.jn-category-icon{background:#ffebdf;color:#aa3c15}
+[data-category="globais"]>.jn-category-icon{background:#dceff9;color:#156384}
+.jn-categories-directory .jn-category-icon svg{width:18px;height:18px}

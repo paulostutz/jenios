@@ -14,7 +14,7 @@ const hasPhotoOrVideo = post => Array.isArray(post?.imagens) && post.imagens.som
   (item?.tipo === 'imagem' || item?.tipo === 'video') && Boolean(item.src));
 
 import JeniosDock from '../components/JeniosDock';
-import {BrandLockup,BrandFooter} from '../components/brand/BrandSignature';
+import {BrandFooter} from '../components/brand/BrandSignature';
 import './jenios-theme.css';
 import SocialPostCard from '../components/SocialPostCard';
 import SocialPinnedPosts from '../components/SocialPinnedPosts';
@@ -23,6 +23,106 @@ import SocialStories from '../components/SocialStories';
 import SocialLives from '../components/SocialLives';
 
 
+
+function SocialClips({children, count, blocked}) {
+  const viewport = useRef(null);
+  const activeVideo = useRef(null);
+  const [position, setPosition] = useState(0);
+  const [autoplay, setAutoplay] = useState(true);
+  const slides = () => Array.from(viewport.current?.children || []);
+  function go(step) {
+    const rail = viewport.current;
+    if (!rail) return;
+    const items = slides();
+    const target = items[Math.max(0, Math.min(items.length - 1, position + step))];
+    if (!target) return;
+    rail.scrollTo({top: rail.scrollTop + target.getBoundingClientRect().top - rail.getBoundingClientRect().top,
+      behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth'});
+  }
+  useEffect(() => {
+    const rail = viewport.current;
+    if (!rail) return;
+    const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+    let queued = 0, last = null, lastSource = '';
+    const stop = video => { if (video && !video.paused) video.pause(); };
+    const measure = () => {
+      queued = 0;
+      const bounds = rail.getBoundingClientRect();
+      const top = Math.max(0, bounds.top), bottom = Math.min(window.innerHeight, bounds.bottom);
+      const overlap = rect => Math.max(0, Math.min(bottom, rect.bottom) - Math.max(top, rect.top));
+      const items = Array.from(rail.children);
+      const current = items.reduce((best, item, index) => {
+        const weight = overlap(item.getBoundingClientRect());
+        return weight > best.weight ? {item,index,weight} : best;
+      }, {item:null,index:0,weight:0});
+      if (current.item) setPosition(current.index);
+      else if (!items.length) setPosition(0);
+      const visible = current.item?.querySelector('video');
+      const rect = visible?.getBoundingClientRect();
+      const eligible = !blocked && !document.hidden && !document.querySelector('[aria-modal="true"][role="dialog"]')
+        && rect?.height && overlap(rect) >= .5 * Math.min(rect.height, bounds.height) ? visible : null;
+      activeVideo.current = eligible;
+      if (last !== eligible) stop(last);
+      if (!eligible) { last = null; lastSource = ''; return; }
+      const source = eligible.getAttribute('src') || '';
+      const changed = last !== eligible || lastSource !== source;
+      last = eligible; lastSource = source;
+      if (changed && source && autoplay && !reducedMotion.matches && eligible.paused && !eligible.ended) {
+        eligible.muted = true;
+        Promise.resolve(eligible.play()).catch(() => { /* Browser media preferences and manual controls take precedence. */ });
+      }
+    };
+    const schedule = () => { if (!queued) queued = window.requestAnimationFrame(measure); };
+    const visibility = () => {
+      if (document.hidden) {
+        stop(last); last = null; lastSource = ''; activeVideo.current = null;
+      }
+      schedule();
+    };
+    rail.addEventListener('scroll', schedule, {passive:true});
+    window.addEventListener('scroll', schedule, {passive:true});
+    window.addEventListener('resize', schedule);
+    document.addEventListener('visibilitychange', visibility);
+    reducedMotion.addEventListener?.('change', schedule);
+    const changes = new MutationObserver(schedule);
+    changes.observe(rail, {childList:true, subtree:true, attributes:true, attributeFilter:['src']});
+    const overlays = new MutationObserver(schedule);
+    overlays.observe(document.body, {childList:true, subtree:true});
+    measure();
+    return () => {
+      if (queued) window.cancelAnimationFrame(queued);
+      changes.disconnect(); overlays.disconnect();
+      rail.removeEventListener('scroll', schedule);
+      window.removeEventListener('scroll', schedule);
+      window.removeEventListener('resize', schedule);
+      document.removeEventListener('visibilitychange', visibility);
+      reducedMotion.removeEventListener?.('change', schedule);
+      stop(last); stop(activeVideo.current);
+      activeVideo.current = null;
+    };
+  }, [autoplay,blocked,count]);
+  const handlePlay = event => {
+    const video = event.target;
+    if (video.tagName !== 'VIDEO') return;
+    if (video !== activeVideo.current) video.pause();
+  };
+  return <section className="jn-clips-deck" aria-label="Fotos e vídeos">
+    <div className="jn-clips-toolbar">
+      <div><strong>Fotos e vídeos</strong><p id="jn-clips-instructions">Deslize para cima ou use as setas para avançar.</p></div>
+      <div className="jn-clips-controls">
+        <button type="button" aria-pressed={autoplay} onClick={()=>setAutoplay(value=>!value)} aria-label="Reprodução automática">Auto</button>
+        <button type="button" aria-label="Publicação anterior" disabled={position===0} onClick={()=>go(-1)}>↑</button>
+        <button type="button" aria-label="Próxima publicação" disabled={position>=count-1} onClick={()=>go(1)}>↓</button>
+      </div>
+    </div>
+    <div className="jn-clips-viewport" ref={viewport} role="region" tabIndex={0} aria-label="Sequência de fotos e vídeos" aria-describedby="jn-clips-instructions"
+      onPlayCapture={handlePlay} onKeyDown={event=>{
+        if(event.target!==event.currentTarget || !['ArrowUp','ArrowDown','PageUp','PageDown'].includes(event.key))return;
+        event.preventDefault(); go(['ArrowUp','PageUp'].includes(event.key)?-1:1);
+      }}>{children}</div>
+    <p className="jn-clips-position" aria-live="polite">{Math.min(position+1,count)} de {count}</p>
+  </section>;
+}
 
 function SocialContent() {
   const [blocksOpen,setBlocksOpen]=useState(false);
@@ -52,6 +152,11 @@ function SocialContent() {
   }, []);
 
   const [abaAtiva, setAbaAtiva] = useState('feed');
+  const composerDetails = useRef(null);
+  const [feedToolsOpen,setFeedToolsOpen] = useState(false);
+  const trackFeedTools = (event) => {
+    setFeedToolsOpen(Boolean(event.currentTarget.parentElement?.querySelector('details[open]')));
+  };
   const [storyUploading,setStoryUploading]=useState(false);
   const adicionarStoryJenios = async () => {
     if(!meuPerfil.autenticado){setModalAutenticacao(true);return;}
@@ -111,6 +216,9 @@ function SocialContent() {
   const storiesJenios=feed.stories;
   const {profile:meuPerfil,setProfile:setMeuPerfil,posts,setPosts,ready:postsProntos,error:erroPosts}=feed;
   const mediaPosts = feed.organicPosts.filter(hasPhotoOrVideo);
+  const deckPosts = postEmFoco ? [
+    ...posts.filter(post=>post.id===postEmFoco), ...mediaPosts.filter(post=>post.id!==postEmFoco)
+  ] : mediaPosts;
   const sessionOwnerRef=useRef(null);sessionOwnerRef.current=meuPerfil.id;
   useEffect(()=>{if(modalAutenticacao)window.location.href='/login';},[modalAutenticacao]);
   useEffect(()=>{setArchivedPreview(null);setBlocksOpen(false);setNovoTexto('');setImagensPreview([]);setModalEditarPerfil(false);setPerfilVisitado(null);setPostEmFoco(null);setErroPostEmFoco('');setMensagensAberta(false);setChatAtivo(null);profileRequest.current++;setProfilePosts([]);setProfileNext(null);setProfileBusy(false);setProfileError('');setModalLista(null);setFollowRows([]);},[meuPerfil.id]);
@@ -454,6 +562,7 @@ const handleUploadCarrossel = async (e) => {
       const ownPost={...postView(created,{id:owner,display_name:meuPerfil.nome,handle:meuPerfil.handle,avatar_url:meuPerfil.avatar}),likes:0};
       if(perfilVisitado?.id===owner){setProfilePosts(old=>[ownPost,...old.filter(p=>p.id!==created.id)]);setPerfilVisitado(p=>({...p,postsCount:(p.postsCount||0)+1}));}
       setPublicationNotice('Publicado no feed e no seu perfil.');setPostEmFoco(created.id);
+      if(composerDetails.current)composerDetails.current.open=false;
       for(const item of imagensPreview)if(item.src?.startsWith('blob:'))URL.revokeObjectURL(item.src);
       setNovoTexto('');setImagensPreview([]);
     }catch(error){setPublicationNotice(error.message||'Não foi possível publicar. Seu texto e as mídias foram preservados para tentar novamente.');}
@@ -1078,86 +1187,25 @@ const handleUploadCarrossel = async (e) => {
           padding: '30px 20px 0 20px',
         }}
       >
-        {/* CABEÇALHO */}
-        <div className="social-main-header"
-          style={{
-            display: 'flex',
-            justifyContent: 'space-between',
-            alignItems: 'center',
-            marginBottom: '20px',
-            background: '#ffffff',
-            padding: '12px 20px',
-            borderRadius: '12px',
-            border: '1px solid #e2e8f0',
-          }}
-        >
+        <header className="social-main-header jn-social-compact">
           <div className="jn-social-title">
-            <BrandLockup tone="light" context="Social" priority/>
-
-            <span
-              style={{
-                fontSize: '11px',
-                color: '#64748b',
-              }}
-            >
-              Fotos e vídeos curtos
-            </span>
+            <span aria-hidden="true" className="jn-social-mark"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8"><rect x="4" y="4" width="16" height="16" rx="4"/><path d="m10 8 6 4-6 4z"/></svg></span>
+            <div><h1>Social</h1><p>Fotos e vídeos curtos</p></div>
           </div>
-
-          <div
-            style={{
-              display: 'flex',
-              gap: '8px',
-              alignItems: 'center',
-            }}
-          >
-            {meuPerfil.autenticado && <details className="jn-social-account">
-              <summary aria-label="Minha conta">Minha conta</summary>
+          {meuPerfil.autenticado && <div className="jn-social-header-actions">
+            <Link className="social-header-link" href="/notifications" aria-label="Notificações"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9M10 21h4"/></svg></Link>
+            <details className="jn-social-account">
+              <summary aria-label="Minha conta"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true"><circle cx="12" cy="8" r="3"/><path d="M5 20v-1a7 7 0 0 1 14 0v1"/></svg></summary>
               <div>
                 <button type="button" onClick={() => {void visitarPerfil(meuPerfil);}}>Meu perfil</button>
                 <button type="button" onClick={() => {void visitarPerfil(meuPerfil,'arquivados');}}>Arquivados</button>
                 <button type="button" onClick={() => setBlocksOpen(true)}>Contas bloqueadas</button>
                 <button type="button" onClick={() => {setChatAtivo(null);setMensagensAberta(true);}}>Mensagens privadas</button>
+                <button type="button" onClick={fazerLogout}>Sair</button>
               </div>
-            </details>}
-            <Link className="social-header-link" href="/notifications" aria-label="Notificações"><svg width="14" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9M10 21h4"/></svg></Link>
-            {meuPerfil.autenticado ? (
-              <>
-                <button className="social-header-user-signout"
-                  onClick={fazerLogout}
-                  style={{
-                    backgroundColor: '#fee2e2',
-                    color: '#dc2626',
-                    border: '1px solid #fca5a5',
-                    fontSize: '11px',
-                    fontWeight: 'bold',
-                    padding: '6px 12px',
-                    borderRadius: '8px',
-                    cursor: 'pointer',
-                  }}
-                >
-                  Sair
-                </button>
-              </>
-            ) : (
-              <button
-                onClick={() => setModalAutenticacao(true)}
-                style={{
-                  backgroundColor: '#7c3aed',
-                  color: '#fff',
-                  border: 'none',
-                  fontSize: '11px',
-                  fontWeight: 'bold',
-                  padding: '6px 12px',
-                  borderRadius: '8px',
-                  cursor: 'pointer',
-                }}
-              >
-                🔑 Entrar
-              </button>
-            )}
-          </div>
-        </div>
+            </details>
+          </div>}
+        </header>
 
         {mensagensAberta && meuPerfil.autenticado && (
           <section className="jenios-social-direct-drawer" role="dialog" aria-label="Mensagens da Social">
@@ -1471,26 +1519,7 @@ const handleUploadCarrossel = async (e) => {
           </div>
         </div>
 
-        {/* JENIOS V4: navegacao compacta */}
-        <nav className="social-desktop-nav" aria-label="Navegação da JENIOS Social" style={{display:'flex',alignItems:'center',gap:'8px',flexWrap:'wrap',margin:'12px 0 14px'}}>
-          {[
-            ['feed','Fotos e vídeos'],
-            ...(meuPerfil.autenticado?[['perfil','👤 Meu Perfil']]:[])
-          ].map(([destino,rotulo]) => (
-            <button key={destino} type="button" onClick={() => {
-              if(destino==='bloqueados'){if(!meuPerfil.autenticado){setModalAutenticacao(true);return;}setBlocksOpen(true);return;}
-              if (destino === 'perfil' || destino === 'arquivados') {
-                if(!meuPerfil.autenticado){setModalAutenticacao(true);return;}
-                void visitarPerfil(meuPerfil,destino === 'arquivados' ? 'arquivados' : 'posts');
-              } else {
-                setAbaAtiva(destino);
-              }
-              window.scrollTo({top:0,behavior:'smooth'});
-            }} style={{padding:'9px 13px',borderRadius:'9px',cursor:'pointer',fontSize:'12px',fontWeight:700,
-              border:'1px solid #ddd6fe',backgroundColor:(abaAtiva === destino || (destino === 'perfil' && abaAtiva === 'perfil-visita' && abaGaleria !== 'arquivados') || (destino === 'arquivados' && abaAtiva === 'perfil-visita' && abaGaleria === 'arquivados')) ? '#7c3aed' : '#fff',
-              color:(abaAtiva === destino || (destino === 'perfil' && abaAtiva === 'perfil-visita' && abaGaleria !== 'arquivados') || (destino === 'arquivados' && abaAtiva === 'perfil-visita' && abaGaleria === 'arquivados')) ? '#fff' : '#4c1d95'}}>{rotulo}</button>
-          ))}
-        </nav>
+        {abaAtiva !== 'feed' && <button type="button" className="jn-compact-action jn-back-feed" onClick={() => {setAbaAtiva('feed');window.scrollTo(0,0);}}>‹ Fotos e vídeos</button>}
 
         {/* JENIOS V7: compartilhamento de transmissões do YouTube */}
         {abaAtiva === 'lives' && <SocialLives key={meuPerfil?.id} meuPerfil={meuPerfil} onLoad={feed.lives} onCreate={feed.createLive} onRemove={feed.deleteLive} onReport={feed.reportLive} />}
@@ -1514,30 +1543,11 @@ const handleUploadCarrossel = async (e) => {
                 gap: '20px',
               }}
             >
-              {storyUploading && <p role="status">Enviando Story…</p>}
-                  {feed.storiesError && <p role="alert">{feed.storiesError} <button onClick={()=>feed.loadStories().catch(()=>{})}>Tentar novamente</button></p>}
-                  {feed.storiesNext!==null && <button onClick={()=>feed.loadStories(feed.storiesNext).catch(()=>{})}>Carregar mais Stories</button>}
-                  <SocialStories
-                meuPerfil={meuPerfil}
-                stories={storiesJenios}
-                onOpenPost={abrirPostDaGaleria}
-                onExcluirStory={excluirStoryJenios}
-                onAdicionarStory={adicionarStoryJenios}
-                ocultarMeuStory={false}
-              />
-              {/* CRIAR PUBLICAÇÃO */}
-              <div
-                style={{
-                  backgroundColor: '#ffffff',
-                  border: '1px solid #e2e8f0',
-                  borderRadius: '16px',
-                  padding: '24px',
-                }}
-              >
+              {meuPerfil.autenticado && <div className="jn-feed-actions">
+                <details className="jn-feed-publish" ref={composerDetails} onToggle={trackFeedTools}>
+                  <summary className="jn-compact-action">+ Publicar</summary>
                 <form onSubmit={publicarPost}>
-                  {publicationNotice&&<p role="status" style={{color:'#047857'}}>{publicationNotice}</p>}
                   {enviandoPublicacao&&<p role="status" aria-live="polite">{uploadStage==='processing'?'Preparando o vídeo para reprodução…':uploadStage==='validating'?'Conferindo o arquivo enviado…':uploadStage==='saving'?'Salvando a publicação…':uploadPercent===null?'Preparando publicação…':`Enviando mídia: ${uploadPercent}%`}</p>}
-                  {!meuPerfil.autenticado && <p style={{fontSize:14,color:"#475569",margin:"0 0 16px"}}>Entre na sua conta para publicar fotos, vídeos e Stories.</p>}
                   <textarea
                     value={novoTexto}
                     onChange={(e) =>
@@ -1749,31 +1759,47 @@ const handleUploadCarrossel = async (e) => {
                     </button>
                   </div>
                 </form>
-              </div>
+                </details>
+                <details className="jn-feed-stories" onToggle={trackFeedTools}>
+                  <summary className="jn-compact-action">Stories</summary>
+                  {storyUploading && <p role="status">Enviando Story…</p>}
+                  {feed.storiesError && <p role="alert">{feed.storiesError} <button onClick={()=>feed.loadStories().catch(()=>{})}>Tentar novamente</button></p>}
+                  {feed.storiesNext!==null && <button onClick={()=>feed.loadStories(feed.storiesNext).catch(()=>{})}>Carregar mais Stories</button>}
+                  <SocialStories meuPerfil={meuPerfil} stories={storiesJenios}
+                    onOpenPost={abrirPostDaGaleria} onExcluirStory={excluirStoryJenios}
+                    onAdicionarStory={adicionarStoryJenios} ocultarMeuStory={false}/>
+                </details>
+                {publicationNotice&&<p className="jn-feed-notice" role="status">{publicationNotice}</p>}
+              </div>}
 
               {/* POSTS */}
-              <div
+              <div className="jn-clips-area"
                 style={{
                   display: 'flex',
                   flexDirection: 'column',
                   gap: '20px',
                 }}
               >
-                {!postsProntos&&<p role="status">Carregando publicações…</p>}
-                {erroPosts&&<p role="alert">{erroPosts} <button onClick={feed.retry}>Tentar novamente</button></p>}
+                {!meuPerfil.autenticado && <section className="jn-social-guest" aria-label="Acesso ao Social">
+                  <span className="jn-social-guest-icon" aria-hidden="true"><svg viewBox="0 0 40 40" fill="none" stroke="currentColor" strokeWidth="1.8"><rect x="10" y="4" width="20" height="32" rx="5"/><path d="m17 14 9 6-9 6z"/></svg></span>
+                  <h2>Seu feed em movimento</h2>
+                  <p>Veja uma foto ou um vídeo por vez. Deslize para descobrir a próxima publicação.</p>
+                  <button type="button" className="jn-compact-action" onClick={() => setModalAutenticacao(true)}>Entrar</button>
+                </section>}
+                {meuPerfil.autenticado&&!postsProntos&&<p role="status">Carregando publicações…</p>}
+                {meuPerfil.autenticado&&erroPosts&&<p role="alert">{erroPosts} <button onClick={feed.retry}>Tentar novamente</button></p>}
                 {erroPostEmFoco&&<p role="alert">{erroPostEmFoco}</p>}
-                {postsProntos&&!erroPosts&&mediaPosts.length===0&&!postEmFoco&&<p>{meuPerfil.autenticado?'Ainda não há fotos ou vídeos nesta seleção.':'Entre na sua conta para acompanhar e publicar fotos e vídeos.'}</p>}
+                {meuPerfil.autenticado&&postsProntos&&!erroPosts&&mediaPosts.length===0&&!postEmFoco&&<p>Ainda não há fotos ou vídeos nesta seleção.</p>}
                 {meuPerfil.autenticado&&postsProntos&&posts.length>0&&<div role="group" aria-label="Ordem das publicações"
-                  style={{display:'flex',flexWrap:'wrap',gap:'8px'}}>
+                  className="jn-feed-filters">
                   <button type="button" aria-pressed={feed.personalized} onClick={()=>feed.setPersonalized(true)}>Para você</button>
                   <button type="button" aria-pressed={!feed.personalized} onClick={()=>feed.setPersonalized(false)}>Mais recentes</button>
                   <button type="button" onClick={feed.clearOrganicChoices}>Limpar preferências da sessão</button>
                 </div>}
-                {(postEmFoco?[
-                  ...posts.filter(p=>p.id===postEmFoco),
-                  ...mediaPosts.filter(p=>p.id!==postEmFoco)
-                ]:mediaPosts).map((p) => (
-                  <div className="jenios-social-post-frame" key={p.id} id={`jenios-post-${p.id}`}
+                {deckPosts.length>0&&<SocialClips count={deckPosts.length}
+                  blocked={Boolean(feedToolsOpen||modalCamera||modalEditarPerfil||modalLista||mensagensAberta||blocksOpen||archivedPreview||modalAutenticacao)}>
+                {deckPosts.map((p) => (
+                  <div className="jenios-social-post-frame jn-clip-slide" key={p.id} id={`jenios-post-${p.id}`}
                     onPauseCapture={event=>feed.recordOrganicWatch(p,event)}
                     onEndedCapture={event=>feed.recordOrganicWatch(p,event)}
                     style={{outline: postEmFoco === p.id ? '2px solid #7c3aed' : 'none', borderRadius:'16px'}}>
@@ -1798,9 +1824,10 @@ const handleUploadCarrossel = async (e) => {
                     extrairEmbedYoutube={extrairEmbedYoutube}
                   />
                   {meuPerfil.autenticado&&p.organicRecommendation&&p.id!==postEmFoco&&
-                    <button type="button" onClick={()=>feed.dismissOrganic(p)}>Menos publicações como esta</button>}
+                    <button className="jn-clips-dismiss" type="button" onClick={()=>feed.dismissOrganic(p)}>Menos publicações como esta</button>}
                   </div>
                 ))}
+                </SocialClips>}
                 {feed.cursor&&<button disabled={feed.loading} onClick={feed.more}>{feed.loading?'Carregando…':'Carregar mais publicações'}</button>}
               </div>
 

@@ -13,10 +13,10 @@ function worker(offline=false){
 async function request(w,path,{method='GET',auth=false,mode='navigate'}={}){
  let result;w.handlers.fetch({request:{url:'https://www.jenios.com.br'+path,method,mode,headers:new Headers(auth?{authorization:'Bearer private-token'}:{})},respondWith:r=>{result=r;}});return result&&await result;
 }
-test('mobile entry keeps the two existing access flows and installation identity',()=>{
+test('mobile entry opens Social and the guest Platform Trade simulator and keeps its installation identity',()=>{
  const manifest=JSON.parse(readFileSync('public/mobile/manifest.webmanifest'));
  assert.equal(manifest.start_url,'/mobile.html');assert.equal(manifest.scope,'/');assert.equal(manifest.display,'standalone');
- const html=readFileSync('public/mobile.html','utf8');assert.match(html,/href="\/social"/);assert.match(html,/href="\/platform\/entrar\?next=%2Fdashboard-logado"/);
+ const html=readFileSync('public/mobile.html','utf8');assert.match(html,/href="\/social"/);assert.match(html,/href="\/dashboard" data-jenios-dest="Platform Trade\|/);
 });
 test('worker never intercepts APIs, writes, bearer requests or signed assets',async()=>{
  const w=worker();

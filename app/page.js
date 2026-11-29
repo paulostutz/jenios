@@ -18,7 +18,6 @@ export const viewport = {themeColor: '#f3f6fb'};
 export default function Home() {
   return (
     <>
-      <link rel="stylesheet" href="/mobile/entry.css" />
       <div dangerouslySetInnerHTML={{__html: home}} />
       <Script id="jenios-home-entry" src="/mobile/entry.js" strategy="afterInteractive" />
     </>

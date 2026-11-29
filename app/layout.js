@@ -1,5 +1,6 @@
 import './social/profile-grid.css';
 import './public-entry.css';
+import '../public/mobile/entry.css';
 import MobileAreaSwitcher from './components/MobileAreaSwitcher';
 
 export const metadata = {

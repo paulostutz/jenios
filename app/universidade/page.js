@@ -2,14 +2,14 @@ import Link from 'next/link';
 import UniversitySubscription from './UniversitySubscription';
 import styles from './university.module.css';
 
-export const metadata={title:'Universidade JENIOS · R$ 49,90 por mês',description:'Estude na Universidade JENIOS com contratação independente por R$ 49,90 mensais. Aulas, prática, avaliações e revisões, sem precisar contratar um plano da Platform.'};
+export const metadata={title:'Trading e Gestão de Risco | Cursos Jenios',description:'Curso oficial da Jenios: fundamentos de mercado, leitura de gráficos, execução, gestão de risco e avaliação de estratégias.'};
 
 export default function UniversityPage(){
  return <main className={styles.page}><div className={styles.wrap}>
-  <nav className={styles.top} aria-label="Navegação da Universidade"><Link href="/social">← JENIOS Social</Link><Link href="/platform/aprender">Minha sala de estudos →</Link></nav>
+  <nav className={styles.top} aria-label="Navegação do curso"><Link href="/cursos">← Cursos</Link><Link href="/platform/aprender">Minha sala de estudos →</Link></nav>
   <header className={styles.hero}>
-   <div><p className={styles.eyebrow}>UNIVERSIDADE JENIOS</p><h1>Conhecimento para o seu próximo passo.</h1><p className={styles.lead}>Comece pelos fundamentos, pratique a leitura de gráficos e avance no seu ritmo. Sua jornada de estudos pode ser contratada sem nenhum plano da Platform.</p><div className={styles.actions}><a className={styles.primary} href="#contratar">Ver meu acesso</a><a className={styles.darkLink} href="#conteudo">Conhecer as trilhas ↓</a></div></div>
-   <aside className={styles.priceCard} aria-label="Preço da Universidade"><span className={styles.tag}>CONTRATAÇÃO INDEPENDENTE</span><p className={styles.price}>R$ 49,90<span>por mês</span></p><p>Aulas, exercícios, avaliações e revisões. Seu progresso fica salvo na sua conta.</p><p className={styles.priceNote}>Pagamento por Pix, com renovação mensal confirmada por você. Sem débito automático.</p></aside>
+   <div><p className={styles.eyebrow}>CURSO OFICIAL DA JENIOS</p><h1>Trading e Gestão de Risco</h1><p className={styles.lead}>Comece pelos fundamentos, pratique a leitura de gráficos e avance no seu ritmo. Sua jornada de estudos pode ser contratada sem nenhum plano da Platform.</p><div className={styles.actions}><a className={styles.primary} href="#contratar">Ver meu acesso</a><a className={styles.darkLink} href="#conteudo">Conhecer as trilhas ↓</a></div></div>
+   <aside className={styles.priceCard} aria-label="Preço do curso"><span className={styles.tag}>CONTRATAÇÃO INDEPENDENTE</span><p className={styles.price}>R$ 49,90<span>por mês</span></p><p>Aulas, exercícios, avaliações e revisões. Seu progresso fica salvo na sua conta.</p><p className={styles.priceNote}>Pagamento por Pix, com renovação mensal confirmada por você. Sem débito automático.</p></aside>
   </header>
   <UniversitySubscription/>
   <section className={styles.panel} id="conteudo" aria-labelledby="university-trails"><span className={styles.tag}>DO PRIMEIRO CONCEITO À PRÁTICA</span><h2 id="university-trails">Cinco trilhas para construir sua base</h2><p>O nivelamento inicial ajuda a identificar o que revisar. As aulas combinam explicações, exercícios e avaliações para acompanhar o seu entendimento.</p><ol className={styles.trails}>
@@ -20,9 +20,9 @@ export default function UniversityPage(){
    <li><span>05</span><div><h3>Laboratório Hard</h3><p>Aprofunde estatística, limitações de modelos e testes de estratégias.</p></div></li>
   </ol><p className={styles.small}>São 15 aulas na estrutura atual, com avaliações e uma rotina de revisão. O conteúdo é educativo e não representa uma certificação profissional.</p></section>
   <section className={styles.infoGrid} aria-label="Como funciona a contratação">
-   <article className={styles.panel}><h2>Já tem um plano da Platform?</h2><p>A Universidade está incluída nos planos de <strong>R$ 149,90 e R$ 199,90</strong>. Seu acesso será conferido antes de oferecer a contratação separada.</p><p>Com o plano de R$ 99,90 ou sem assinatura da Platform, você pode contratar somente a Universidade por R$ 49,90 mensais.</p></article>
-   <article className={styles.panel}><h2>Seu estudo e os assistentes</h2><p>As explicações guiadas do T.Jenio fazem parte dos estudos. Gênio e Gênia gratuitos continuam disponíveis na Social.</p><p>A mensalidade independente da Universidade não inclui franquia ou créditos de IA Pro. Perguntas avançadas no Pro utilizam os créditos contratados à parte.</p><Link className={styles.textLink} href="/genios-pro">Conhecer Gênio e Gênia Pro →</Link></article>
+   <article className={styles.panel}><h2>Já tem um plano da Platform?</h2><p>O curso está incluído nos planos de <strong>R$ 149,90 e R$ 199,90</strong>. Seu acesso será conferido antes de oferecer a contratação separada.</p><p>Com o plano de R$ 99,90 ou sem assinatura da Platform, você pode contratar somente o curso por R$ 49,90 mensais.</p></article>
+   <article className={styles.panel}><h2>Seu estudo e os assistentes</h2><p>As explicações guiadas do T.Jenio fazem parte dos estudos. Gênio e Gênia gratuitos continuam disponíveis na Social.</p><p>A mensalidade independente do curso não inclui franquia ou créditos de IA Pro. Perguntas avançadas no Pro utilizam os créditos contratados à parte.</p><Link className={styles.textLink} href="/genios-pro">Conhecer Gênio e Gênia Pro →</Link></article>
   </section>
-  <footer className={styles.footer}><p>Aprenda, revise e mantenha o seu processo. As aulas não enviam ordens e não prometem rentabilidade.</p><Link href="/social">Voltar à JENIOS Social</Link></footer>
+  <footer className={styles.footer}><p>Aprenda, revise e mantenha o seu processo. As aulas não enviam ordens e não prometem rentabilidade.</p><Link href="/cursos">Voltar a Cursos</Link></footer>
  </div></main>;
 }

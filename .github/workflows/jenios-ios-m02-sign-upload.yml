@@ -1,4 +1,4 @@
-name: JENIOS iOS 3 exact cloud release
+name: JENIOS iOS 4 exact archive only
 on:
   push:
     branches: [build/jenios-ios-m02-sign-20261024]
@@ -20,7 +20,7 @@ jobs:
     steps:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         with:
-          ref: 929a13c7c4446b473e0657d3ec8b53a97eaece09
+          ref: 54e09fe89487d68417e3c9be291356bca4006c1a
           path: product
           persist-credentials: false
           fetch-depth: 3
@@ -31,13 +31,19 @@ jobs:
         working-directory: product
         run: |
           set -euo pipefail
-          test "$(git rev-parse HEAD)" = 929a13c7c4446b473e0657d3ec8b53a97eaece09
-          test "$(git rev-parse HEAD^{tree})" = 7c3d80eb50c15e423e090edc782c3c6858626075
+          test "$(git rev-parse HEAD)" = 54e09fe89487d68417e3c9be291356bca4006c1a
+          test "$(git rev-parse HEAD^{tree})" = f14d6c2c377d11ef6363ee26ae5d76276aff933a
           git diff --check 04fa460abb1255ad7b61ecb47f93c5fa3a60447a HEAD -- native-app
           python3 - <<'EOF'
           import pathlib, subprocess, re
           files=subprocess.check_output(['git','diff','--name-only','04fa460abb1255ad7b61ecb47f93c5fa3a60447a','HEAD'],text=True).splitlines()
-          assert len(files)==9 and all(f.startswith('native-app/') for f in files)
+          assert len(files)==10 and all(f.startswith('native-app/') for f in files)
+          changed=subprocess.check_output(['git','diff','--name-only','HEAD^','HEAD'],text=True).splitlines()
+          assert set(changed)=={'native-app/App.tsx','native-app/src/Portal.tsx','native-app/src/Portal.web.tsx'}
+          for f in changed:
+              data=pathlib.Path(f).read_text()
+              assert not any(x in data for x in ('onChoose','setChoosing','Voltar às áreas','Escolher área da Jenios','Onde você quer'))
+          assert '<Portal area="home" />' in pathlib.Path('native-app/App.tsx').read_text()
           markers=[rb'-----BEGIN (?:[A-Z ]+ )?PRIVATE KEY-----',rb'gh[pousr]_[A-Za-z0-9]{30,}',rb'sb_secret_[A-Za-z0-9_-]{20,}',rb'AKIA[0-9A-Z]{16}',rb'sk-proj-[0-9A-Za-z_-]{32,}']
           for f in files:
               assert not pathlib.Path(f).name.startswith('.env')
@@ -107,16 +113,27 @@ jobs:
           EXPO_NO_TELEMETRY: '1'
         run: |
           set -euo pipefail
-          npm ci --no-fund
+          cp package-lock.json "$RUNNER_TEMP/jenios-package-lock.json"
+          npm ci --no-fund --no-audit
+          cmp package-lock.json "$RUNNER_TEMP/jenios-package-lock.json"
           npm run typecheck && npm run lint && npm test
+          node --input-type=module <<'NODE'
+          import fs from 'node:fs';
+          const path = 'app.json';
+          const config = JSON.parse(fs.readFileSync(path, 'utf8'));
+          if (config.expo.ios.buildNumber !== '3' || config.expo.ios.bundleIdentifier !== 'br.com.jenios.app' || config.expo.version !== '1.0.0') throw Error('Unexpected release configuration');
+          config.expo.ios.buildNumber = '4';
+          fs.writeFileSync(path, JSON.stringify(config, null, 2) + '\n');
+          NODE
           npx --no-install expo prebuild --platform ios
+          cmp package-lock.json "$RUNNER_TEMP/jenios-package-lock.json"
           mkdir -p "$RUNNER_TEMP/jenios"
           xcodebuild -workspace ios/JENIOS.xcworkspace -scheme JENIOS -configuration Release -destination 'generic/platform=iOS' -archivePath "$RUNNER_TEMP/jenios/JENIOS.xcarchive" CODE_SIGNING_ALLOWED=NO archive > "$RUNNER_TEMP/jenios/archive.log" 2>&1 || { tail -80 "$RUNNER_TEMP/jenios/archive.log"; exit 1; }
           python3 - <<'EOF'
           import os, pathlib, plistlib
           p=pathlib.Path(os.environ['RUNNER_TEMP'])/'jenios/JENIOS.xcarchive/Products/Applications/JENIOS.app/Info.plist'
           i=plistlib.loads(p.read_bytes())
-          assert i['CFBundleIdentifier']=='br.com.jenios.app' and i['CFBundleVersion']=='3' and i['CFBundleShortVersionString']=='1.0.0'
+          assert i['CFBundleIdentifier']=='br.com.jenios.app' and i['CFBundleVersion']=='4' and i['CFBundleShortVersionString']=='1.0.0'
           print('JENIOS_EXACT_ARCHIVE_OK')
           EOF
       - name: Export the signed Jenios IPA
@@ -142,7 +159,7 @@ jobs:
               n+=1
           with zipfile.ZipFile(p) as z:
               info=plistlib.loads(z.read('Payload/JENIOS.app/Info.plist'))
-              assert info['CFBundleIdentifier']=='br.com.jenios.app' and info['CFBundleVersion']=='3' and info['CFBundleShortVersionString']=='1.0.0'
+              assert info['CFBundleIdentifier']=='br.com.jenios.app' and info['CFBundleVersion']=='4' and info['CFBundleShortVersionString']=='1.0.0'
               for item in z.infolist():
                   name=PurePosixPath(item.filename)
                   assert not name.is_absolute() and '..' not in name.parts
@@ -158,23 +175,17 @@ jobs:
           set -euo pipefail
           ditto -x -k "$JENIOS_IPA_PATH" "$RUNNER_TEMP/jenios/verified"
           codesign --verify --deep --strict "$RUNNER_TEMP/jenios/verified/Payload/JENIOS.app"
-      - name: Validate and upload only JENIOS to TestFlight
-        env:
-          APPLE_KEY_BASE64: ${{ secrets.JENIOS_APPSTORE_KEY_BASE64 }}
-          JENIOS_APPSTORE_KEY_ID: ${{ vars.JENIOS_APPSTORE_KEY_ID }}
-        run: |
-          set -euo pipefail
-          umask 077
-          mkdir -p "$HOME/.appstoreconnect/private_keys"
-          test -n "$APPLE_KEY_BASE64" && [[ "$JENIOS_APPSTORE_KEY_ID" =~ ^[A-Z0-9]{10}$ ]] || { echo 'JENIOS_UPLOAD_NOT_CONFIGURED'; exit 1; }
-          JENIOS_KEY_PATH="$HOME/.appstoreconnect/private_keys/AuthKey_${JENIOS_APPSTORE_KEY_ID}.p8"
-          trap 'rm -f "$JENIOS_KEY_PATH"' EXIT
-          printf '%s' "$APPLE_KEY_BASE64" | base64 --decode > "$JENIOS_KEY_PATH"
-          xcrun altool --validate-app --file "$JENIOS_IPA_PATH" --type ios --apiKey "$JENIOS_APPSTORE_KEY_ID" --apiIssuer 6e39682c-03c1-490e-b54d-531979c680e0 --output-format json
-          xcrun altool --upload-app --file "$JENIOS_IPA_PATH" --type ios --apiKey "$JENIOS_APPSTORE_KEY_ID" --apiIssuer 6e39682c-03c1-490e-b54d-531979c680e0 --output-format json
-          echo JENIOS_3_UPLOAD_ACCEPTED
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: jenios-ios-4-signed-audited
+          path: |
+            ${{ env.JENIOS_IPA_PATH }}
+            ${{ runner.temp }}/jenios/export/SHA256SUMS.txt
+          if-no-files-found: error
+          retention-days: 1
       - name: Remove temporary credentials
         if: always()
         run: |
           security delete-keychain "$RUNNER_TEMP/jenios.keychain-db" || true
           rm -f "$RUNNER_TEMP/jenios.p12" "$RUNNER_TEMP/jenios.mobileprovision" "$RUNNER_TEMP/jenios-profile.plist" "$HOME/Library/MobileDevice/Provisioning Profiles/8d087d22-504a-4f20-9fa7-bdc7d0cb92a6.mobileprovision"
+

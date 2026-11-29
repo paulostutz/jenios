@@ -78,12 +78,12 @@ jobs:
           python3 - <<'PY'
           import plistlib,os,pathlib
           root=pathlib.Path(os.environ['RUNNER_TEMP']);profile=plistlib.loads((root/'jenios-profile.plist').read_bytes())
-          assert profile['UUID']=='3038a821-6181-449a-a695-c64f0d55ff82'
+          assert profile['UUID']=='8d087d22-504a-4f20-9fa7-bdc7d0cb92a6'
           assert profile['Entitlements']['application-identifier']=='JTJS54L3SK.br.com.jenios.app'
           assert profile['Entitlements']['get-task-allow']==False
           from datetime import datetime, timezone
           assert profile['ExpirationDate'].replace(tzinfo=timezone.utc)>datetime.now(timezone.utc)
-          opts={'method':'app-store-connect','destination':'export','signingStyle':'manual','teamID':'JTJS54L3SK','signingCertificate':'Apple Distribution','provisioningProfiles':{'br.com.jenios.app':'JENIOS App Store 2026'},'manageAppVersionAndBuildNumber':False,'uploadSymbols':True}
+          opts={'method':'app-store-connect','destination':'export','signingStyle':'manual','teamID':'JTJS54L3SK','signingCertificate':'Apple Distribution','provisioningProfiles':{'br.com.jenios.app':'JENIOS TestFlight 2026-11'},'manageAppVersionAndBuildNumber':False,'uploadSymbols':True}
           (root/'jenios/ExportOptions.plist').write_bytes(plistlib.dumps(opts))
           PY
           JENIOS_KEYCHAIN_PASSWORD="$(openssl rand -hex 32)"
@@ -95,7 +95,7 @@ jobs:
           security set-key-partition-list -S apple-tool:,apple:,codesign: -s -k "$JENIOS_KEYCHAIN_PASSWORD" "$RUNNER_TEMP/jenios.keychain-db" >/dev/null
           security list-keychains -d user -s "$RUNNER_TEMP/jenios.keychain-db" "$HOME/Library/Keychains/login.keychain-db"
           mkdir -p "$HOME/Library/MobileDevice/Provisioning Profiles"
-          cp "$RUNNER_TEMP/jenios.mobileprovision" "$HOME/Library/MobileDevice/Provisioning Profiles/3038a821-6181-449a-a695-c64f0d55ff82.mobileprovision"
+          cp "$RUNNER_TEMP/jenios.mobileprovision" "$HOME/Library/MobileDevice/Provisioning Profiles/8d087d22-504a-4f20-9fa7-bdc7d0cb92a6.mobileprovision"
           xcodebuild -exportArchive -archivePath "$RUNNER_TEMP/jenios/JENIOS.xcarchive" -exportPath "$RUNNER_TEMP/jenios/export" -exportOptionsPlist "$RUNNER_TEMP/jenios/ExportOptions.plist"
       - name: Verify exported IPA
         run: |
@@ -135,18 +135,20 @@ jobs:
       - name: Validate and upload only JENIOS to TestFlight
         env:
           APPLE_KEY_BASE64: ${{ secrets.JENIOS_APPSTORE_KEY_BASE64 }}
+          JENIOS_APPSTORE_KEY_ID: ${{ vars.JENIOS_APPSTORE_KEY_ID }}
         run: |
           set -euo pipefail
           umask 077
           mkdir -p "$HOME/.appstoreconnect/private_keys"
-          JENIOS_KEY_PATH="$HOME/.appstoreconnect/private_keys/AuthKey_KZBF69PDUB.p8"
+          test -n "$APPLE_KEY_BASE64" && [[ "$JENIOS_APPSTORE_KEY_ID" =~ ^[A-Z0-9]{10}$ ]] || { echo 'JENIOS_UPLOAD_NOT_CONFIGURED'; exit 1; }
+          JENIOS_KEY_PATH="$HOME/.appstoreconnect/private_keys/AuthKey_${JENIOS_APPSTORE_KEY_ID}.p8"
           trap 'rm -f "$JENIOS_KEY_PATH"' EXIT
           printf '%s' "$APPLE_KEY_BASE64" | base64 --decode > "$JENIOS_KEY_PATH"
-          xcrun altool --validate-app --file "$JENIOS_IPA_PATH" --type ios --apiKey KZBF69PDUB --apiIssuer 6e39682c-03c1-490e-b54d-531979c680e0 --output-format json
-          xcrun altool --upload-app --file "$JENIOS_IPA_PATH" --type ios --apiKey KZBF69PDUB --apiIssuer 6e39682c-03c1-490e-b54d-531979c680e0 --output-format json
+          xcrun altool --validate-app --file "$JENIOS_IPA_PATH" --type ios --apiKey "$JENIOS_APPSTORE_KEY_ID" --apiIssuer 6e39682c-03c1-490e-b54d-531979c680e0 --output-format json
+          xcrun altool --upload-app --file "$JENIOS_IPA_PATH" --type ios --apiKey "$JENIOS_APPSTORE_KEY_ID" --apiIssuer 6e39682c-03c1-490e-b54d-531979c680e0 --output-format json
           echo JENIOS_3_UPLOAD_ACCEPTED
       - name: Remove temporary credentials
         if: always()
         run: |
           security delete-keychain "$RUNNER_TEMP/jenios.keychain-db" || true
-          rm -f "$RUNNER_TEMP/jenios.p12" "$RUNNER_TEMP/jenios.mobileprovision" "$RUNNER_TEMP/jenios-profile.plist" "$HOME/Library/MobileDevice/Provisioning Profiles/3038a821-6181-449a-a695-c64f0d55ff82.mobileprovision" "$HOME/.appstoreconnect/private_keys/AuthKey_KZBF69PDUB.p8"
+          rm -f "$RUNNER_TEMP/jenios.p12" "$RUNNER_TEMP/jenios.mobileprovision" "$RUNNER_TEMP/jenios-profile.plist" "$HOME/Library/MobileDevice/Provisioning Profiles/8d087d22-504a-4f20-9fa7-bdc7d0cb92a6.mobileprovision"

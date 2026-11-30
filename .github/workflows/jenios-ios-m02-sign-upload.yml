@@ -1,4 +1,4 @@
-name: Jenios iOS 8 - compilação e assinatura
+name: Jenios iOS 9 - compilação e assinatura
 on:
   push:
     branches: [build/jenios-ios-m02-sign-20261024]
@@ -10,7 +10,7 @@ concurrency:
   cancel-in-progress: false
 jobs:
   release:
-    if: github.event.before == 'a686b1b8721b4b2993b34d3e1060e7b334fc7163' && github.run_attempt == 1 && github.repository == 'paulostutz/jenios' && github.ref == 'refs/heads/build/jenios-ios-m02-sign-20261024' && github.event_name == 'push'
+    if: github.event.before == '939fd9f3573a31aebda3e4108b29bf5e6452a62a' && github.run_attempt == 1 && !github.event.forced && !github.event.created && github.repository == 'paulostutz/jenios' && github.ref == 'refs/heads/build/jenios-ios-m02-sign-20261024' && github.event_name == 'push'
     runs-on: macos-15
     environment: jenios-ios-m02
     timeout-minutes: 13
@@ -19,7 +19,7 @@ jobs:
     steps:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         with:
-          ref: 0aacd0add384264abef913f6d9df8da39a460cb1
+          ref: 8d7e62c4a94257d6ff2c92a8757fbb913bebe946
           path: product
           persist-credentials: false
           fetch-depth: 8
@@ -30,16 +30,16 @@ jobs:
         working-directory: product
         run: |
           set -euo pipefail
-          test "$(git rev-parse HEAD)" = 0aacd0add384264abef913f6d9df8da39a460cb1
-          test "$(git rev-parse HEAD^{tree})" = 8a638749c65b365630f6fd6485cd15123c3ef309
-          git diff --check 04fa460abb1255ad7b61ecb47f93c5fa3a60447a HEAD -- native-app
+          test "$(git rev-parse HEAD)" = 8d7e62c4a94257d6ff2c92a8757fbb913bebe946
+          test "$(git rev-parse HEAD^{tree})" = eb69335ea55bb0838e26a95539886c283b55a255
+          git diff --check 0aacd0add384264abef913f6d9df8da39a460cb1 HEAD -- native-app
           python3 - <<'EOF'
           import pathlib, subprocess, re
-          files=subprocess.check_output(['git','diff','--name-only','04fa460abb1255ad7b61ecb47f93c5fa3a60447a','HEAD'],text=True).splitlines()
+          files=subprocess.check_output(['git','diff','--name-only','0aacd0add384264abef913f6d9df8da39a460cb1','HEAD'],text=True).splitlines()
           assert files and all(f.startswith('native-app/') for f in files)
           changed=subprocess.check_output(['git','diff','--name-only','HEAD^','HEAD'],text=True).splitlines()
-          assert set(changed)=={'native-app/src/Portal.tsx','native-app/src/home-ready.ts','native-app/tests/home-ready.test.mjs'}
-          assert subprocess.check_output(['git','rev-parse','HEAD^'],text=True).strip()=='5d4f60dc27139e986c596c2983ef641fc1dbc02a'
+          assert set(changed)=={'native-app/src/Portal.tsx','native-app/src/navigation.ts','native-app/tests/navigation.test.mjs'}
+          assert subprocess.check_output(['git','rev-parse','HEAD^'],text=True).strip()=='0aacd0add384264abef913f6d9df8da39a460cb1'
           for f in changed:
               data=pathlib.Path(f).read_text()
               assert not any(x in data for x in ('onChoose','setChoosing','Voltar às áreas','Escolher área da Jenios','Onde você quer'))
@@ -125,7 +125,7 @@ jobs:
           const path = 'app.json';
           const config = JSON.parse(fs.readFileSync(path, 'utf8'));
           if (config.expo.ios.buildNumber !== '3' || config.expo.ios.bundleIdentifier !== 'br.com.jenios.app' || config.expo.version !== '1.0.0') throw Error('Unexpected release configuration');
-          config.expo.ios.buildNumber = '8';
+          config.expo.ios.buildNumber = '9';
           fs.writeFileSync(path, JSON.stringify(config, null, 2) + '\n');
           NODE
           npx --no-install expo prebuild --platform ios
@@ -136,7 +136,7 @@ jobs:
           import os, pathlib, plistlib
           p=pathlib.Path(os.environ['RUNNER_TEMP'])/'jenios/JENIOS.xcarchive/Products/Applications/JENIOS.app/Info.plist'
           i=plistlib.loads(p.read_bytes())
-          assert i['CFBundleIdentifier']=='br.com.jenios.app' and i['CFBundleVersion']=='8' and i['CFBundleShortVersionString']=='1.0.0'
+          assert i['CFBundleIdentifier']=='br.com.jenios.app' and i['CFBundleVersion']=='9' and i['CFBundleShortVersionString']=='1.0.0'
           assert i['NSLocationWhenInUseUsageDescription'] and 'NSLocationAlwaysAndWhenInUseUsageDescription' not in i
           print('JENIOS_EXACT_ARCHIVE_OK')
           EOF
@@ -163,7 +163,7 @@ jobs:
               n+=1
           with zipfile.ZipFile(p) as z:
               info=plistlib.loads(z.read('Payload/JENIOS.app/Info.plist'))
-              assert info['CFBundleIdentifier']=='br.com.jenios.app' and info['CFBundleVersion']=='8' and info['CFBundleShortVersionString']=='1.0.0'
+              assert info['CFBundleIdentifier']=='br.com.jenios.app' and info['CFBundleVersion']=='9' and info['CFBundleShortVersionString']=='1.0.0'
               assert info['NSLocationWhenInUseUsageDescription'] and 'NSLocationAlwaysAndWhenInUseUsageDescription' not in info
               for item in z.infolist():
                   name=PurePosixPath(item.filename)
@@ -182,7 +182,7 @@ jobs:
           codesign --verify --deep --strict "$RUNNER_TEMP/jenios/verified/Payload/JENIOS.app"
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
-          name: jenios-ios-8-signed-audited
+          name: jenios-ios-9-signed-audited
           path: |
             ${{ env.JENIOS_IPA_PATH }}
             ${{ runner.temp }}/jenios/export/SHA256SUMS.txt

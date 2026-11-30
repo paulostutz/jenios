@@ -10,7 +10,7 @@ concurrency:
   cancel-in-progress: false
 jobs:
   release:
-    if: github.event.before == '5615d9fa0280b513d8566cb57466480a2fd42f3c' && github.run_attempt == 1 && github.repository == 'paulostutz/jenios' && github.ref == 'refs/heads/build/jenios-ios-m02-sign-20261024' && github.event_name == 'push'
+    if: github.event.before == '9f4e6a472aa3185326c1d8419d903e7c2ec6cf5e' && github.run_attempt == 1 && github.repository == 'paulostutz/jenios' && github.ref == 'refs/heads/build/jenios-ios-m02-sign-20261024' && github.event_name == 'push'
     runs-on: macos-15
     environment: jenios-ios-m02
     timeout-minutes: 8
@@ -22,7 +22,7 @@ jobs:
           ref: 5d4f60dc27139e986c596c2983ef641fc1dbc02a
           path: product
           persist-credentials: false
-          fetch-depth: 6
+          fetch-depth: 7
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
         with:
           node-version: '24'
@@ -189,4 +189,3 @@ jobs:
         run: |
           security delete-keychain "$RUNNER_TEMP/jenios.keychain-db" || true
           rm -f "$RUNNER_TEMP/jenios.p12" "$RUNNER_TEMP/jenios.mobileprovision" "$RUNNER_TEMP/jenios-profile.plist" "$HOME/Library/MobileDevice/Provisioning Profiles/8d087d22-504a-4f20-9fa7-bdc7d0cb92a6.mobileprovision"
-

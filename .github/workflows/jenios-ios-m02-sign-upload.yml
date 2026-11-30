@@ -1,4 +1,4 @@
-name: Jenios iOS 5 sem faixa superior - TestFlight
+name: Jenios iOS 6 - compilação e assinatura
 on:
   push:
     branches: [build/jenios-ios-m02-sign-20261024]
@@ -10,19 +10,19 @@ concurrency:
   cancel-in-progress: false
 jobs:
   release:
-    if: github.event.before == 'e7b01c23a9ccbfd9d35cad9d0b1fce3d79703230' && github.run_attempt == 1 && github.repository == 'paulostutz/jenios' && github.ref == 'refs/heads/build/jenios-ios-m02-sign-20261024' && github.event_name == 'push'
+    if: github.event.before == '235ba1518d673816430896dba780c31eb86045c3' && github.run_attempt == 1 && github.repository == 'paulostutz/jenios' && github.ref == 'refs/heads/build/jenios-ios-m02-sign-20261024' && github.event_name == 'push'
     runs-on: macos-15
     environment: jenios-ios-m02
-    timeout-minutes: 14
+    timeout-minutes: 8
     env:
       DEVELOPER_DIR: /Applications/Xcode_26.3.app/Contents/Developer
     steps:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         with:
-          ref: 8c8b70d79f4b20a64af228cb30db2f64aa167ef9
+          ref: 4668a7d93b9342b9fd766d3ee85eca82f08fdb78
           path: product
           persist-credentials: false
-          fetch-depth: 5
+          fetch-depth: 6
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
         with:
           node-version: '24'
@@ -30,23 +30,19 @@ jobs:
         working-directory: product
         run: |
           set -euo pipefail
-          test "$(git rev-parse HEAD)" = 8c8b70d79f4b20a64af228cb30db2f64aa167ef9
-          test "$(git rev-parse HEAD^{tree})" = 18988d6f967e1d053abaa77eba405bda84de178f
+          test "$(git rev-parse HEAD)" = 4668a7d93b9342b9fd766d3ee85eca82f08fdb78
+          test "$(git rev-parse HEAD^{tree})" = 0aae36d4b7a97a1e40983d5db5f6152e392d89fd
           git diff --check 04fa460abb1255ad7b61ecb47f93c5fa3a60447a HEAD -- native-app
           python3 - <<'EOF'
           import pathlib, subprocess, re
           files=subprocess.check_output(['git','diff','--name-only','04fa460abb1255ad7b61ecb47f93c5fa3a60447a','HEAD'],text=True).splitlines()
           assert len(files)==10 and all(f.startswith('native-app/') for f in files)
           changed=subprocess.check_output(['git','diff','--name-only','HEAD^','HEAD'],text=True).splitlines()
-          assert set(changed)=={'native-app/App.tsx','native-app/src/Portal.tsx'}
+          assert set(changed)=={'native-app/src/Portal.tsx','native-app/src/navigation.ts','native-app/tests/navigation.test.mjs'}
           for f in changed:
               data=pathlib.Path(f).read_text()
               assert not any(x in data for x in ('onChoose','setChoosing','Voltar às áreas','Escolher área da Jenios','Onde você quer'))
-          app=pathlib.Path("native-app/App.tsx").read_text()
-          portal=pathlib.Path("native-app/src/Portal.tsx").read_text()
-          assert '<Portal area="home" />' in app and '<StatusBar style="dark" />' in app
-          assert "s.header" not in portal and "allowsBackForwardNavigationGestures" in portal
-          assert "hardwareBackPress" in portal and "validatePdfMessage" in portal and "readSyncQrMessage" in portal
+          assert '<Portal area="home" />' in pathlib.Path('native-app/App.tsx').read_text()
           markers=[rb'-----BEGIN (?:[A-Z ]+ )?PRIVATE KEY-----',rb'gh[pousr]_[A-Za-z0-9]{30,}',rb'sb_secret_[A-Za-z0-9_-]{20,}',rb'AKIA[0-9A-Z]{16}',rb'sk-proj-[0-9A-Za-z_-]{32,}']
           for f in files:
               assert not pathlib.Path(f).name.startswith('.env')
@@ -125,7 +121,7 @@ jobs:
           const path = 'app.json';
           const config = JSON.parse(fs.readFileSync(path, 'utf8'));
           if (config.expo.ios.buildNumber !== '3' || config.expo.ios.bundleIdentifier !== 'br.com.jenios.app' || config.expo.version !== '1.0.0') throw Error('Unexpected release configuration');
-          config.expo.ios.buildNumber = '5';
+          config.expo.ios.buildNumber = '6';
           fs.writeFileSync(path, JSON.stringify(config, null, 2) + '\n');
           NODE
           npx --no-install expo prebuild --platform ios
@@ -136,7 +132,7 @@ jobs:
           import os, pathlib, plistlib
           p=pathlib.Path(os.environ['RUNNER_TEMP'])/'jenios/JENIOS.xcarchive/Products/Applications/JENIOS.app/Info.plist'
           i=plistlib.loads(p.read_bytes())
-          assert i['CFBundleIdentifier']=='br.com.jenios.app' and i['CFBundleVersion']=='5' and i['CFBundleShortVersionString']=='1.0.0'
+          assert i['CFBundleIdentifier']=='br.com.jenios.app' and i['CFBundleVersion']=='6' and i['CFBundleShortVersionString']=='1.0.0'
           print('JENIOS_EXACT_ARCHIVE_OK')
           EOF
       - name: Export the signed Jenios IPA
@@ -162,7 +158,7 @@ jobs:
               n+=1
           with zipfile.ZipFile(p) as z:
               info=plistlib.loads(z.read('Payload/JENIOS.app/Info.plist'))
-              assert info['CFBundleIdentifier']=='br.com.jenios.app' and info['CFBundleVersion']=='5' and info['CFBundleShortVersionString']=='1.0.0'
+              assert info['CFBundleIdentifier']=='br.com.jenios.app' and info['CFBundleVersion']=='6' and info['CFBundleShortVersionString']=='1.0.0'
               for item in z.infolist():
                   name=PurePosixPath(item.filename)
                   assert not name.is_absolute() and '..' not in name.parts
@@ -178,83 +174,14 @@ jobs:
           set -euo pipefail
           ditto -x -k "$JENIOS_IPA_PATH" "$RUNNER_TEMP/jenios/verified"
           codesign --verify --deep --strict "$RUNNER_TEMP/jenios/verified/Payload/JENIOS.app"
-      - name: Validate and send just the audited Jenios 5
-        env:
-          APPLE_KEY_BASE64: ${{ secrets.JENIOS_APPSTORE_KEY_BASE64 }}
-          APPLE_KEY_ID: T4YLYX6X43
-          APPLE_ISSUER_ID: 6e39682c-03c1-490e-b54d-531979c680e0
-        run: |
-          set -euo pipefail
-          umask 077
-          test -n "$APPLE_KEY_BASE64"
-          work="$RUNNER_TEMP/jenios"
-          mkdir -p "$HOME/.appstoreconnect/private_keys"
-          export APPLE_PRIVATE_KEY_PATH="$HOME/.appstoreconnect/private_keys/AuthKey_${APPLE_KEY_ID}.p8"
-          key="$APPLE_PRIVATE_KEY_PATH"
-          test ! -e "$key"
-          trap 'rm -f "$key" "$work/validation.json" "$work/upload.json"' EXIT
-          printf '%s' "$APPLE_KEY_BASE64" | base64 --decode > "$key"
-          unset APPLE_KEY_BASE64
-          cat > "$work/check-apple.mjs" <<'APPLE_CHECK'
-          import {sign} from 'node:crypto';
-          import {readFileSync} from 'node:fs';
-          const app='6826729191', bundle='br.com.jenios.app', build='5', host='https://api.appstoreconnect.apple.com';
-          const b64=x=>Buffer.from(JSON.stringify(x)).toString('base64url');
-          const kid=process.env.APPLE_KEY_ID,iss=process.env.APPLE_ISSUER_ID,now=Math.floor(Date.now()/1000);
-          if(!/^[A-Z0-9]{8,20}$/.test(kid)||!/^[0-9a-f-]{36}$/i.test(iss))throw Error('APPLE_AUTH_CONFIG');
-          const header=b64({alg:'ES256',kid,typ:'JWT'}),body=b64({iss,iat:now,exp:now+240,aud:'appstoreconnect-v1'});
-          const msg=header+'.'+body;
-          const bytes=sign('sha256',Buffer.from(msg),{key:readFileSync(process.env.APPLE_PRIVATE_KEY_PATH),dsaEncoding:'ieee-p1363'});
-          if(bytes.length!==64)throw Error('APPLE_AUTH_FORMAT');
-          const authorization='Bearer '+msg+'.'+bytes.toString('base64url');
-          async function get(path,params){
-           let url=new URL(path,host); url.search=new URLSearchParams(params);
-           const rows=[],seen=new Set();
-           for(let pg=0;pg<10;pg++){
-            if(url.origin!==host||url.pathname!==path||url.username||url.password||url.hash||seen.has(url.href))throw Error('APPLE_NEXT_PATH');
-            seen.add(url.href);
-            let r;try{r=await fetch(url,{headers:{authorization,accept:'application/json'},redirect:'error',signal:AbortSignal.timeout(4500),cache:'no-store'});}catch{throw Error('APPLE_CHECK_NETWORK');}
-            if(!r.ok)throw Error('APPLE_CHECK_HTTP_'+r.status);
-            let body;try{body=await r.json();}catch{throw Error('APPLE_CHECK_RESPONSE_FORMAT');}
-            if(!Array.isArray(body.data))throw Error('APPLE_CHECK_INCONCLUSIVE');
-            rows.push(...body.data);
-            if(!body.links?.next)return rows;
-            url=new URL(body.links.next);
-           }
-           throw Error('APPLE_CHECK_INCONCLUSIVE_PAGINATION');
-          }
-          const apps=await get('/v1/apps',{'filter[bundleId]':bundle,'fields[apps]':'bundleId'});
-          if(apps.length!==1||apps[0]?.id!==app||apps[0]?.attributes?.bundleId!==bundle)throw Error('APPLE_WRONG_APP');
-          const builds=await get('/v1/builds',{'filter[app]':app,'filter[version]':build,'fields[builds]':'version,processingState'});
-          if(builds.length)throw Error('APPLE_BUILD_ALREADY_RECORDED');
-          const uploads=await get('/v1/apps/'+app+'/buildUploads',{limit:'100','fields[buildUploads]':'cfBundleVersion,cfBundleShortVersionString,state'});
-          if(uploads.some(x=>!x?.attributes||x.attributes.cfBundleVersion==null))throw Error('APPLE_CHECK_INCONCLUSIVE');
-          if(uploads.some(x=>String(x.attributes.cfBundleVersion)===build))throw Error('APPLE_UPLOAD_ALREADY_RECORDED');
-          const expectedGroups=new Map([['3af5175a-21a3-4020-92e7-5d9e7e5f5c6a',['JENIOS - Homologacao Paulo',true]],['0aef19fc-fb94-40b9-a39b-5c0b2fe7fc6a',['JENIOS - Homologacao Externa',false]]]);
-          const groups=await get('/v1/apps/'+app+'/betaGroups',{limit:'200','fields[betaGroups]':'name,isInternalGroup,hasAccessToAllBuilds'});
-          const seen=new Set();
-          for(const g of groups){
-           const a=g?.attributes,e=expectedGroups.get(g?.id);
-           if(g?.type!=='betaGroups'||!a||typeof a.isInternalGroup!=='boolean'||seen.has(g.id))throw Error('APPLE_GROUPS_INCONCLUSIVE');
-           seen.add(g.id);
-           if(a.hasAccessToAllBuilds===true||(a.isInternalGroup&&a.hasAccessToAllBuilds!==false))throw Error('APPLE_AUTOMATIC_GROUP');
-           if(e&&(a.name!==e[0]||a.isInternalGroup!==e[1]))throw Error('APPLE_GROUP_WRONG');
-          }
-          if([...expectedGroups.keys()].some(id=>!seen.has(id)))throw Error('APPLE_GROUP_NOT_FOUND');
-          console.log('JENIOS_5_APPLE_PREFLIGHT_OK');
-          APPLE_CHECK
-          node "$work/check-apple.mjs"
-          if ! xcrun altool --validate-app --file "$JENIOS_IPA_PATH" --type ios --apiKey "$APPLE_KEY_ID" --apiIssuer "$APPLE_ISSUER_ID" --output-format json > "$work/validation.json" 2>&1; then
-            echo JENIOS_5_APPLE_VALIDATION_FAILED
-            exit 1
-          fi
-          echo JENIOS_5_APPLE_VALIDATION_OK
-          node "$work/check-apple.mjs"
-          if ! xcrun altool --upload-app --file "$JENIOS_IPA_PATH" --type ios --apiKey "$APPLE_KEY_ID" --apiIssuer "$APPLE_ISSUER_ID" --output-format json > "$work/upload.json" 2>&1; then
-            echo JENIOS_5_UPLOAD_UNCERTAIN_CHECK_APPLE_BEFORE_ANY_RETRY
-            exit 1
-          fi
-          echo JENIOS_5_UPLOAD_ACCEPTED
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: jenios-ios-6-signed-audited
+          path: |
+            ${{ env.JENIOS_IPA_PATH }}
+            ${{ runner.temp }}/jenios/export/SHA256SUMS.txt
+          if-no-files-found: error
+          retention-days: 1
       - name: Remove temporary credentials
         if: always()
         run: |

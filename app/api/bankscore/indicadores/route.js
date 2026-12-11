@@ -6,6 +6,15 @@ export const revalidate = 0;
 const TABLE = "jenios_bankscore_homologacao";
 const FIELDS = "codigo_instituicao,nome_instituicao,periodo,tipo_instituicao,codigo_indicador,indice_basileia_bruto,indice_basileia_percentual_provisorio,status";
 function db() {
+ const readerUrl=process.env.BANKSCORE_INDICADORES_URL;
+ const publicKey=process.env.BANKSCORE_INDICADORES_PUBLIC_KEY;
+ const token=process.env.BANKSCORE_INDICADORES_READ_TOKEN;
+ if (readerUrl || publicKey || token) {
+   if (readerUrl!=="https://igayfjorjmucthlfoasf.supabase.co" || !publicKey?.startsWith("sb_publishable_") || !token) throw new Error("BANKSCORE_READER_CONFIG");
+   const claims=JSON.parse(Buffer.from(token.split(".")[1] || "", "base64url").toString("utf8"));
+   if (claims.role!=="bankscore_indicadores_hml") throw new Error("BANKSCORE_READER_ROLE");
+   return createClient(readerUrl,publicKey,{accessToken:async()=>token});
+ }
  const url=process.env.NEXT_PUBLIC_SUPABASE_URL;
  const key=process.env.SUPABASE_SECRET_KEY || process.env.SUPABASE_SERVICE_ROLE_KEY;
  if (!url || !key) throw new Error("CONFIG");
